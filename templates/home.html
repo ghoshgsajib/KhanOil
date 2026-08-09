@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+  <section>
+    <h1>KhanOil</h1>
+    <p>Welcome to KhanOil — quality edible oils and products.</p>
+    <p>We supply to dealers and shops across regions. Contact: info@example.com</p>
+    <h3>Chairman's Message</h3>
+    <p>
+      Welcome to KhanOil. Our mission is to provide nutritious, affordable edible oils
+      to communities and businesses. We prioritise quality, sustainability, and strong
+      partnerships with dealers and retailers.
+    </p>
+  </section>
+
+  <section>
+    <h2>Portals</h2>
+    <div style="display:flex;gap:16px;">
+      <div style="padding:12px;border:1px solid #ddd;width:200px;">
+        <h3>General</h3>
+        <p>Company info and products.</p>
+        <a href="/">Home</a>
+      </div>
+      <div style="padding:12px;border:1px solid #ddd;width:220px;">
+        <h3>Dealer Portal</h3>
+        <p>Dealers: request dealership, view invoices and manage orders.</p>
+        {% if user.is_authenticated and user.profile.role == 'dealer' %}
+          <a href="/dealers/dashboard/">Dealer Dashboard</a><br>
+          <a href="/orders/invoices/list/">Dealer Invoices</a><br>
+          <a href="/dealers/request/">Update Your Dealership</a>
+        {% else %}
+          <a href="/dealers/signup/">Sign up (Dealer)</a><br>
+          <a href="/accounts/login/">Login</a><br>
+          <a href="/dealers/request/">Submit Request</a>
+        {% endif %}
+      </div>
+      <div style="padding:12px;border:1px solid #ddd;width:220px;">
+        <h3>Seller Portal</h3>
+        <p>Sales officers: sign up or login to access seller dashboard and invoices.</p>
+        {% if user.is_authenticated and user.profile.role == 'seller' %}
+          <a href="/sellers/dashboard/">Seller Dashboard</a><br>
+          <a href="/orders/invoices/seller/">Seller Invoices</a><br>
+          <a href="/sellers/signup/">Your Profile</a>
+        {% else %}
+          <a href="/sellers/signup/">Sign up (Seller)</a><br>
+          <a href="/accounts/login/">Login</a>
+        {% endif %}
+      </div>
+      {% if user.is_staff %}
+      <div style="padding:12px;border:1px solid #ddd;width:200px;">
+        <h3>Admin</h3>
+        <p>Administration dashboard.</p>
+        <a href="/admin/">Admin</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Portal Access</h2>
+    <p>Dealers and sellers can access product lists and details only after logging in to their portal.</p>
+    <p>If you are a dealer, please <a href="/accounts/login/">log in</a> or <a href="/dealers/signup/">sign up</a> first.</p>
+  </section>
+
+  <section>
+    <h2>Our Collaborations</h2>
+    <p>We proudly collaborate with regional distributors and retail partners.</p>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;">
+      <img src="https://via.placeholder.com/120x60?text=Partner+1" alt="Partner 1">
+      <img src="https://via.placeholder.com/120x60?text=Partner+2" alt="Partner 2">
+      <img src="https://via.placeholder.com/120x60?text=Partner+3" alt="Partner 3">
+    </div>
+  </section>
+  
+{% endblock %}

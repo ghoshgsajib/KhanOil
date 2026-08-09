@@ -1,0 +1,18 @@
+<div data-modal-title="Order: {{ product.product.name }} - {{ product.size }}">
+  <div class="mb-3">
+    <h5 class="mb-1">Package</h5>
+    <p class="mb-1"><strong>Price per carton:</strong> ৳{{ product.price_per_carton }}</p>
+    <p class="mb-1"><strong>Min order:</strong> {{ product.min_cartons }} cartons</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="mb-3">{{ form.sales_officer.label_tag }}{{ form.sales_officer }}</div>
+    <div class="mb-3">{{ form.shop.label_tag }}{{ form.shop }}</div>
+    <div class="mb-3">{{ form.carton_quantity.label_tag }}{{ form.carton_quantity }}{% if form.carton_quantity.help_text %}<div class="form-text">{{ form.carton_quantity.help_text }}</div>{% endif %}</div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Create Order</button>
+      <a href="#" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</a>
+    </div>
+  </form>
+</div>

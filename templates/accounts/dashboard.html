@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Portal Dashboard</h1>
+  {% if profile %}
+    <p>Your role is <strong>{{ profile.role|title }}</strong>.</p>
+    <p>Use the links below to get to your portal.</p>
+    <ul>
+      {% if profile.role == 'dealer' %}
+        <li><a href="/dealers/dashboard/">Dealer Dashboard</a></li>
+      {% elif profile.role == 'seller' %}
+        <li><a href="/sellers/dashboard/">Seller Dashboard</a></li>
+      {% elif profile.role == 'admin' %}
+        <li><a href="/admin/">Admin Dashboard</a></li>
+      {% else %}
+        <li><a href="/accounts/logout/">Log out</a> and contact support to set your role.</li>
+      {% endif %}
+    </ul>
+  {% else %}
+    <p>Your account does not yet have a profile. Please contact an administrator.</p>
+  {% endif %}
+{% endblock %}

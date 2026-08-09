@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Orders for {{ shop.name }}</h1>
+  <p>Owner: {{ shop.owner_name }} — Area: {{ shop.area }} / Dealer: {{ shop.dealer.name }}</p>
+
+  {% if orders %}
+    <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><a href="{% url 'orders:invoice_detail' order.pk %}">{{ order.order_number }}</a></td>
+            <td>{{ order.status }}</td>
+            <td>{{ order.total_amount }}</td>
+            <td>{{ order.order_date|date:'Y-m-d' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No orders for this shop yet.</p>
+  {% endif %}
+
+  <p><a href="{% url 'sellers:shops' %}">Back to dashboard</a></p>
+{% endblock %}
