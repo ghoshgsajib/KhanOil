@@ -99,16 +99,49 @@ def dealer_dashboard(request):
     # Product list with per-package stock for this dealer (for quick dashboard view)
     product_data = []
     products = Product.objects.filter(is_active=True).prefetch_related('packages')
+    from stock.models import StockTransaction
     for product in products:
         pkgs = []
         for p in product.packages.filter(is_active=True):
+            # Current stock quantity for this dealer and package
             stock_agg = StockEntry.objects.filter(package=p, dealer=dealer).aggregate(total=Sum('quantity_cartons'))
             stock_qty = stock_agg.get('total') or 0
+
+            # Sum of all "in" and "out" transactions for this package & dealer
+            in_agg = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='in').aggregate(total=Sum('quantity_cartons'))
+            out_agg = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='out').aggregate(total=Sum('quantity_cartons'))
+            total_in = in_agg.get('total') or 0
+            total_out = out_agg.get('total') or 0
+
+            # Pending product requests from sellers for this package
+            pending_requests = 0
+            try:
+                from .models import ProductRequest
+                pending_requests = ProductRequest.objects.filter(dealer=dealer, product_package=p, status='pending').count()
+            except Exception:
+                pending_requests = 0
+
+            # compute per-carton margin and potential profit on current stock
+            try:
+                from decimal import Decimal
+                price = Decimal(str(p.price_per_carton))
+                cost = Decimal(str(p.cost_price_per_carton or 0))
+                margin = (price - cost)
+                potential_profit = margin * Decimal(stock_qty)
+            except Exception:
+                margin = 0
+                potential_profit = 0
+
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
                 'price': p.price_per_carton,
                 'cost': p.cost_price_per_carton,
+                'total_in': total_in,
+                'total_out': total_out,
+                'pending_requests': pending_requests,
+                'margin_per_carton': margin,
+                'potential_profit': potential_profit,
             })
         product_data.append({'product': product, 'packages': pkgs})
 
@@ -219,11 +252,42 @@ def dealer_products(request):
         for p in packages:
             stock_agg = StockEntry.objects.filter(package=p, dealer=dealer).aggregate(total=Sum('quantity_cartons'))
             stock_qty = stock_agg.get('total') or 0
+
+            from stock.models import StockTransaction
+            in_agg = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='in').aggregate(total=Sum('quantity_cartons'))
+            out_agg = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='out').aggregate(total=Sum('quantity_cartons'))
+            total_in = in_agg.get('total') or 0
+            total_out = out_agg.get('total') or 0
+
+            # Pending product requests from sellers for this package
+            pending_requests = 0
+            try:
+                from .models import ProductRequest
+                pending_requests = ProductRequest.objects.filter(dealer=dealer, product_package=p, status='pending').count()
+            except Exception:
+                pending_requests = 0
+
+            # compute per-carton margin and potential profit on current stock
+            try:
+                from decimal import Decimal
+                price = Decimal(str(p.price_per_carton))
+                cost = Decimal(str(p.cost_price_per_carton or 0))
+                margin = (price - cost)
+                potential_profit = margin * Decimal(stock_qty)
+            except Exception:
+                margin = 0
+                potential_profit = 0
+
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
                 'price': p.price_per_carton,
                 'cost': p.cost_price_per_carton,
+                'total_in': total_in,
+                'total_out': total_out,
+                'pending_requests': pending_requests,
+                'margin_per_carton': margin,
+                'potential_profit': potential_profit,
             })
         product_data.append({
             'product': product,
@@ -589,9 +653,109 @@ def confirm_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, dealer=dealer)
 
     if order.status == 'pending':
+        # Before confirming, ensure dealer has sufficient stock for all items
+        from stock.models import StockEntry, StockTransaction
+        items = order.items.all()
+        insufficient = []
+        for item in items:
+            se = StockEntry.objects.filter(package=item.product_package, dealer=dealer).first()
+            avail = (se.quantity_cartons or 0) if se else 0
+            if avail < (item.carton_quantity or 0):
+                insufficient.append({'package': item.product_package, 'available': avail, 'requested': item.carton_quantity})
+
+        if insufficient:
+            # Do not confirm; inform dealer which packages lack stock
+            msgs = []
+            for i in insufficient:
+                msgs.append(f"{i['package'].product.name} {i['package'].size}: available {i['available']}, requested {i['requested']}")
+            error_msg = 'Cannot confirm order due to insufficient stock: ' + '; '.join(msgs)
+            messages.error(request, error_msg)
+
+            # Create ProductRequest(s) automatically for the missing quantities so dealer can request from admin
+            created_prs = []
+            try:
+                for i in insufficient:
+                    missing = max(0, (i['requested'] or 0) - (i['available'] or 0))
+                    if missing <= 0:
+                        continue
+                    pr = ProductRequest.objects.create(
+                        dealer=dealer,
+                        product_package=i['package'],
+                        requested_cartons=missing,
+                        note=f'Auto-created to fulfill Order {order.order_number} (requested {i["requested"]}, available {i["available"]}).',
+                    )
+                    created_prs.append(pr)
+            except Exception:
+                created_prs = []
+
+            # Notify the seller (sales_officer) so the order is "returned" to them for action
+            try:
+                seller_user = getattr(order.sales_officer, 'user', None)
+                seller_email = getattr(seller_user, 'email', None) if seller_user else None
+                if seller_email:
+                    from django.core.mail import send_mail
+                    from django.conf import settings
+                    send_mail(
+                        subject=f'Order {order.order_number} requires your attention - insufficient dealer stock',
+                        message=(f'Your order {order.order_number} could not be confirmed by dealer {dealer.name} due to insufficient stock.\n\n'
+                                 f'Reasons: {"; ".join(msgs)}\n\nWe have created product requests to admin for missing quantities: {", ".join([str(p.id) for p in created_prs]) if created_prs else "(none)"}.'),
+                        from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None),
+                        recipient_list=[seller_email],
+                        fail_silently=True,
+                    )
+            except Exception:
+                pass
+
+            # Inform dealer which ProductRequest ids were created (if any)
+            if created_prs:
+                pr_summary = ', '.join([f'#{p.id} ({p.product_package.product.name} {p.product_package.size}: {p.requested_cartons})' for p in created_prs])
+                messages.info(request, f'Product request(s) created to admin for missing stock: {pr_summary}.')
+
+                # Notify site admins (settings.ADMINS) about the auto-created product requests if configured
+                try:
+                    from django.conf import settings
+                    from django.core.mail import send_mail
+                    admin_emails = []
+                    if hasattr(settings, 'ADMINS') and settings.ADMINS:
+                        admin_emails = [email for _name, email in settings.ADMINS if email]
+                    # fallback: if ADMINS not set, check for a configured DEFAULT_ADMIN_EMAIL
+                    if not admin_emails and getattr(settings, 'DEFAULT_ADMIN_EMAIL', None):
+                        admin_emails = [settings.DEFAULT_ADMIN_EMAIL]
+
+                    if admin_emails:
+                        subject = f'Auto Product Requests created for Order {order.order_number} (Dealer: {dealer.name})'
+                        body_lines = [f'Order {order.order_number} could not be confirmed by dealer {dealer.name} due to insufficient stock.']
+                        body_lines.append('Auto-created product requests:')
+                        for p in created_prs:
+                            body_lines.append(f'- PR#{p.id}: {p.product_package.product.name} {p.product_package.size} — {p.requested_cartons} cartons')
+                        body = '\n'.join(body_lines)
+                        send_mail(subject=subject, message=body, from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None), recipient_list=admin_emails, fail_silently=True)
+                except Exception:
+                    pass
+
+            return redirect('dealers:orders')
+
+        # Deduct stock and record StockTransaction for each item
+        for item in items:
+            se = StockEntry.objects.filter(package=item.product_package, dealer=dealer).first()
+            if not se:
+                # Safety: create entry if missing (shouldn't happen because we checked above)
+                from stock.models import Warehouse
+                warehouse = Warehouse.objects.first()
+                se, _ = StockEntry.objects.get_or_create(package=item.product_package, dealer=dealer, warehouse=warehouse, defaults={'quantity_cartons': 0})
+            se.quantity_cartons = (se.quantity_cartons or 0) - (item.carton_quantity or 0)
+            se.save()
+
+            StockTransaction.objects.create(
+                stock_entry=se,
+                transaction_type='out',
+                quantity_cartons=item.carton_quantity or 0,
+                remarks=f'Order {order.order_number} confirmed by dealer {dealer.name}'
+            )
+
         order.status = 'confirmed'
         order.save()
-        messages.success(request, f'Order #{order.order_number} confirmed!')
+        messages.success(request, f'Order #{order.order_number} confirmed and stock updated!')
     else:
         messages.warning(request, 'Order cannot be confirmed!')
 
