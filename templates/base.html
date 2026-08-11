@@ -115,15 +115,23 @@
               <li class="nav-item dropdown ms-2">
                 <a class="nav-link dropdown-toggle" href="#" id="quickMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="quickMenu">
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}">Products</a></li>
-                  {% if request.user.dealer %}
-                    <li><a class="dropdown-item" href="{% url 'dealers:public_profile' request.user.dealer.id %}">My Dealer Profile</a></li>
+                  {% if user.profile.role == 'dealer' %}
+                    <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}">Products</a></li>
+                    {% if request.user.dealer %}
+                      <li><a class="dropdown-item" href="{% url 'dealers:public_profile' request.user.dealer.id %}">My Dealer Profile</a></li>
+                    {% endif %}
+                    <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#order">Order via Seller</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#receive">Receive from Seller</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#request">Request Stock Update</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item ajax-modal" href="{% url 'dealers:quick_stats' %}">Manage / Quick stats</a></li>
+                  {% elif user.profile.role == 'seller' %}
+                    <li><a class="dropdown-item" href="/sellers/products/">Products</a></li>
+                    <li><a class="dropdown-item" href="/sellers/dealer-requests/">Dealer Requests</a></li>
+                    <li><a class="dropdown-item" href="/orders/invoices/seller/">Seller Invoices</a></li>
+                  {% else %}
+                    <li><a class="dropdown-item" href="/accounts/profile/">Profile</a></li>
                   {% endif %}
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#order">Order via Seller</a></li>
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#receive">Receive from Seller</a></li>
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#request">Request Stock Update</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item ajax-modal" href="{% url 'dealers:quick_stats' %}">Manage / Quick stats</a></li>
                   <li><hr class="dropdown-divider"></li>
                   <li><a class="dropdown-item" href="/accounts/logout/">Log out</a></li>
                 </ul>
