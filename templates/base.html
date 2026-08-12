@@ -88,7 +88,7 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="/">
-          <img src="/static/img/logo-120.png" alt="Standard Vegetable Oil" onerror="this.style.display='none'">
+          <img src="/media/products/images/logo.jpeg" alt="Standard Vegetable Oil" onerror="this.src='/media/products/images/logo.jpeg'">
           <span class="ms-2 fw-bold text-primary">Standard Vegetable Oil</span>
         </a>
 
@@ -98,13 +98,32 @@
 
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto">
-            <li class="nav-item me-3">
-              <a class="nav-link" href="javascript:void(0)" onclick="(function(){ try { if (window.history.length > 1) { window.history.back(); return; } if (document.referrer) { window.location.href = document.referrer; return; } window.location.href = '/'; } catch(e){ window.location.href = '/'; } })();">← Back</a>
-            </li>
-
-            {% block nav_extras %}{% endblock %}
+{% block nav_extras %}{% endblock %}
 
             {% if user.is_authenticated %}
+              {% with role=user.profile.role %}
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+
+                {% if role == 'dealer' %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'dealers:product_list' %}">Categories</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'dealers:orders' %}">Cart</a></li>
+                  {% if request.user.dealer %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dealers:public_profile' request.user.dealer.id %}">Profile</a></li>
+                  {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}">Profile</a></li>
+                  {% endif %}
+                {% elif role == 'seller' %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'sellers:product_list' %}">Categories</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'sellers:orders' %}">Cart</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'sellers:profile' %}">Profile</a></li>
+                {% else %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}">Profile</a></li>
+                {% endif %}
+              {% endwith %}
+
+              <li class="nav-item me-1 ms-1">
+                <a class="nav-link" href="javascript:void(0)" onclick="(function(){ try { if (window.history.length > 1) { window.history.back(); return; } if (document.referrer) { window.location.href = document.referrer; return; } window.location.href = '/'; } catch(e){ window.location.href = '/'; } })();">Back</a>
+              </li>
               <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user.username }}</a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
@@ -129,6 +148,7 @@
                     <li><a class="dropdown-item" href="/sellers/products/">Products</a></li>
                     <li><a class="dropdown-item" href="/sellers/dealer-requests/">Dealer Requests</a></li>
                     <li><a class="dropdown-item" href="/orders/invoices/seller/">Seller Invoices</a></li>
+                    <li><a class="dropdown-item" href="/sellers/profile/">Seller Profile</a></li>
                   {% else %}
                     <li><a class="dropdown-item" href="/accounts/profile/">Profile</a></li>
                   {% endif %}
@@ -162,7 +182,7 @@
       </main>
 
       <footer class="text-center text-muted py-3 mt-4" style="font-size:0.95rem; border-top:1px solid rgba(0,0,0,0.08);">
-        <div>© 2026 Sajib GHosh .Standard Vegetable Oil Industry . All rights reserved.</div>
+        <div>&copy; 2026 Sajib GHosh .Standard Vegetable Oil Industry . All rights reserved.</div>
       </footer>
     </div>
 
@@ -172,7 +192,7 @@
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="ajaxModalLabel">Loading…</h5>
+            <h5 class="modal-title" id="ajaxModalLabel">Loading...</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body" id="ajaxModalBody">

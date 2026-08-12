@@ -12,7 +12,38 @@ from django.http import HttpResponse
 from django.db.models import Count, Q
 from products.models import ProductPackage
 from orders.models import Order
+from accounts.bd_locations import (
+    BD_DIVISION_DISTRICTS,
+    COMMON_AREAS_30,
+    district_belongs_to_division,
+    normalize_text,
+)
 
+
+
+def _seller_signup_context(form, selected_division='' , selected_district='' , selected_area='' , selected_dealer_id='' ):
+    dealers = Dealer.objects.filter(status='approved').order_by('name')
+    dealers_payload = [
+        {
+            'id': dealer.id,
+            'name': dealer.name,
+            'division': normalize_text(dealer.division),
+            'district': normalize_text(dealer.district),
+            'area': normalize_text(dealer.area),
+        }
+        for dealer in dealers
+    ]
+    return {
+        'form': form,
+        'dealers': dealers,
+        'dealers_payload': dealers_payload,
+        'division_districts': BD_DIVISION_DISTRICTS,
+        'areas': COMMON_AREAS_30,
+        'selected_division': selected_division,
+        'selected_district': selected_district,
+        'selected_area': selected_area,
+        'selected_dealer_id': str(selected_dealer_id or ''),
+    }
 
 def home(request):
     """Homepage - ???? ????"""
@@ -20,23 +51,32 @@ def home(request):
 
 
 def seller_signup(request):
-    """Seller Signup - ???? Seller ????"""
-    # Use Django's UserCreationForm to render password fields and handle validation
+    """Seller Signup - Seller account request."""
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
-        # additional fields
-        name = request.POST.get('name', '')
-        phone = request.POST.get('phone', '')
-        area = request.POST.get('area', '')
-        division = request.POST.get('division', '')
-        district = request.POST.get('district', '')
-        address = request.POST.get('address', '')
-        dealer_id = request.POST.get('dealer_id')
+        name = normalize_text(request.POST.get('name'))
+        phone = normalize_text(request.POST.get('phone'))
+        area = normalize_text(request.POST.get('area'))
+        division = normalize_text(request.POST.get('division'))
+        district = normalize_text(request.POST.get('district'))
+        address = normalize_text(request.POST.get('address'))
+        dealer_id = normalize_text(request.POST.get('dealer_id'))
         photo = request.FILES.get('photo')
+
+        if not name or not phone or not division or not district or not area or not address:
+            messages.error(request, 'Please fill all required fields including Division, District, and Area.')
+            return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
+
+        if not district_belongs_to_division(division, district):
+            messages.error(request, 'Selected district does not match the selected division.')
+            return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
+
+        if area not in COMMON_AREAS_30:
+            messages.error(request, 'Please select a valid area from the list.')
+            return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
 
         if form.is_valid():
             user = form.save(commit=False)
-            # UserCreationForm uses 'username' field; keep that as email/username
             user.email = form.cleaned_data.get('username')
             user.first_name = name
             user.save()
@@ -45,13 +85,22 @@ def seller_signup(request):
             except Exception:
                 pass
 
-            # Get Dealer if provided
             dealer = None
             if dealer_id:
                 try:
                     dealer = Dealer.objects.get(id=dealer_id, status='approved')
                 except Dealer.DoesNotExist:
-                    messages.warning(request, 'Selected dealer not found or not approved.')
+                    messages.error(request, 'Selected dealer not found or not approved.')
+                    return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
+
+                same_region = (
+                    normalize_text(dealer.division).lower() == division.lower()
+                    and normalize_text(dealer.district).lower() == district.lower()
+                    and normalize_text(dealer.area).lower() == area.lower()
+                )
+                if not same_region:
+                    messages.error(request, 'Selected dealer is not in your exact region (Division, District, Area). Please choose a matching dealer.')
+                    return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
 
             sales_officer = SalesOfficer.objects.create(
                 user=user,
@@ -76,18 +125,11 @@ def seller_signup(request):
                 'sales_officer': sales_officer,
                 'user': user,
             })
-        else:
-            dealers = Dealer.objects.filter(status='approved')
-            return render(request, 'sellers/signup.html', {'form': form, 'dealers': dealers})
 
-    # GET Request - Show Signup Form
+        return render(request, 'sellers/signup.html', _seller_signup_context(form, division, district, area, dealer_id))
+
     form = UserCreationForm()
-    dealers = Dealer.objects.filter(status='approved')
-    return render(request, 'sellers/signup.html', {
-        'form': form,
-        'dealers': dealers,
-    })
-
+    return render(request, 'sellers/signup.html', _seller_signup_context(form))
 
 @login_required
 def seller_dashboard(request):
@@ -404,3 +446,6 @@ def signup_submitted(request):
         'sales_officer': sales_officer,
         'user': request.user if request.user.is_authenticated else None,
     })
+
+
+

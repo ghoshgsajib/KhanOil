@@ -1,29 +1,240 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block content %}
-  <h1>Seller Sign up</h1>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <p><label>Name: <input name="name"></label></p>
-    <p><label>Employee ID (optional): <input name="employee_id"></label></p>
-    <p><label>Phone: <input name="phone"></label></p>
-    <p><label>Email: <input name="email"></label></p>
-    <p><label>Address: <textarea name="address"></textarea></label></p>
-    <p><label>Division: <input name="division"></label></p>
-    <p><label>District: <input name="district"></label></p>
-    <p><label>Area: <input name="area"></label></p>
-    {% if dealers %}
-      <p><label>Request approval from dealer:
-        <select name="dealer_id" class="form-control">
-          <option value="">-- Select dealer (optional) --</option>
-          {% for dealer in dealers %}
-            <option value="{{ dealer.id }}">{{ dealer.name }}{% if dealer.area %} — {{ dealer.area }}{% endif %}{% if dealer.district %}, {{ dealer.district }}{% endif %}{% if dealer.division %}, {{ dealer.division }}{% endif %}</option>
-          {% endfor %}
-        </select>
-      </label></p>
-      <p class="text-muted">If you select a dealer, your request goes directly to that dealer for approval. Otherwise, any dealer in your region may approve it.</p>
-    {% endif %}
-    <p><label>Photo: <input type="file" name="photo" accept="image/*"></label></p>
-    <button type="submit">Sign up as seller</button>
-  </form>
+<style>
+  .signup-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .signup-hero {
+    border-radius: 24px;
+    background: linear-gradient(120deg, #132a13 0%, #2d6a4f 48%, #95d5b2 100%);
+    color: #f4fff8;
+    padding: 26px 28px;
+    box-shadow: 0 18px 50px rgba(19, 42, 19, 0.22);
+    margin-bottom: 18px;
+  }
+  .signup-card {
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 20px 55px rgba(10, 41, 29, 0.14);
+    background: #ffffff;
+  }
+  .signup-card .form-control,
+  .signup-card .form-select {
+    border-radius: 12px;
+    min-height: 44px;
+  }
+  .mini-note {
+    font-size: .9rem;
+    color: #4b5563;
+  }
+  .btn-seller {
+    background: #2d6a4f;
+    color: #fff;
+    border-radius: 12px;
+    border: none;
+    padding: 12px 18px;
+    font-weight: 700;
+  }
+  .btn-seller:hover {
+    background: #1b4332;
+    color: #fff;
+  }
+</style>
+
+<div class="signup-wrap">
+  <div class="signup-hero">
+    <h2 class="mb-1">Seller Registration</h2>
+    <p class="mb-0">Choose your Division, District, and Area first. Dealer options are then filtered to your exact region.</p>
+  </div>
+
+  <div class="card signup-card">
+    <div class="card-body p-4 p-md-5">
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          Please fix the highlighted errors and submit again.
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" id="sellerSignupForm">
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Login Username</label>
+            {{ form.username }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="name" class="form-control" required value="{{ request.POST.name|default:'' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Password</label>
+            {{ form.password1 }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            {{ form.password2 }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Phone</label>
+            <input type="text" name="phone" class="form-control" required value="{{ request.POST.phone|default:'' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Employee ID (Optional)</label>
+            <input type="text" name="employee_id" class="form-control" value="{{ request.POST.employee_id|default:'' }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Division</label>
+            <select name="division" id="divisionSelect" class="form-select" required data-selected="{{ selected_division|default:'' }}">
+              <option value="">Select Division</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">District</label>
+            <select name="district" id="districtSelect" class="form-select" required data-selected="{{ selected_district|default:'' }}">
+              <option value="">Select District</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Area</label>
+            <select name="area" id="areaSelect" class="form-select" required data-selected="{{ selected_area|default:'' }}">
+              <option value="">Select Area</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Address</label>
+            <textarea name="address" class="form-control" rows="3" required>{{ request.POST.address|default:'' }}</textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Choose Dealer For Approval</label>
+            <select name="dealer_id" id="dealerSelect" class="form-select" data-selected="{{ selected_dealer_id|default:'' }}">
+              <option value="">Select matching dealer (optional)</option>
+            </select>
+            <div class="mini-note mt-2">Only approved dealers from your exact Division, District, and Area are shown.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Photo (Optional)</label>
+            <input type="file" name="photo" accept="image/*" class="form-control">
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" class="btn btn-seller">Submit Seller Request</button>
+          <a href="/accounts/login/" class="btn btn-outline-secondary">Already have an account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{ division_districts|json_script:"bdDivisionDistricts" }}
+{{ areas|json_script:"bdAreas" }}
+{{ dealers_payload|json_script:"approvedDealers" }}
+
+<script>
+  (function () {
+    const divisionsMap = JSON.parse(document.getElementById('bdDivisionDistricts').textContent || '{}');
+    const areaOptions = JSON.parse(document.getElementById('bdAreas').textContent || '[]');
+    const approvedDealers = JSON.parse(document.getElementById('approvedDealers').textContent || '[]');
+
+    const divisionSelect = document.getElementById('divisionSelect');
+    const districtSelect = document.getElementById('districtSelect');
+    const areaSelect = document.getElementById('areaSelect');
+    const dealerSelect = document.getElementById('dealerSelect');
+
+    const selectedDivision = divisionSelect.dataset.selected || '';
+    const selectedDistrict = districtSelect.dataset.selected || '';
+    const selectedArea = areaSelect.dataset.selected || '';
+    const selectedDealerId = dealerSelect.dataset.selected || '';
+
+    function populateSelect(selectEl, items, placeholder, selected) {
+      selectEl.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = placeholder;
+      selectEl.appendChild(first);
+
+      items.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        if (selected && selected === item) {
+          opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function populateDealers() {
+      const div = (divisionSelect.value || '').toLowerCase();
+      const dis = (districtSelect.value || '').toLowerCase();
+      const area = (areaSelect.value || '').toLowerCase();
+
+      dealerSelect.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = 'Select matching dealer (optional)';
+      dealerSelect.appendChild(first);
+
+      const filtered = approvedDealers.filter((d) => {
+        return (
+          (d.division || '').toLowerCase() === div &&
+          (d.district || '').toLowerCase() === dis &&
+          (d.area || '').toLowerCase() === area
+        );
+      });
+
+      filtered.forEach((dealer) => {
+        const opt = document.createElement('option');
+        opt.value = String(dealer.id);
+        opt.textContent = dealer.name + ' - ' + dealer.area + ', ' + dealer.district + ', ' + dealer.division;
+        if (selectedDealerId && selectedDealerId === String(dealer.id)) {
+          opt.selected = true;
+        }
+        dealerSelect.appendChild(opt);
+      });
+    }
+
+    function onDivisionChanged() {
+      const division = divisionSelect.value;
+      const districts = divisionsMap[division] || [];
+      populateSelect(districtSelect, districts, 'Select District', '');
+      populateSelect(areaSelect, areaOptions, 'Select Area', '');
+      populateDealers();
+    }
+
+    function onDistrictChanged() {
+      populateSelect(areaSelect, areaOptions, 'Select Area', '');
+      populateDealers();
+    }
+
+    function onAreaChanged() {
+      populateDealers();
+    }
+
+    populateSelect(divisionSelect, Object.keys(divisionsMap), 'Select Division', selectedDivision);
+    if (selectedDivision) {
+      populateSelect(districtSelect, divisionsMap[selectedDivision] || [], 'Select District', selectedDistrict);
+    }
+    populateSelect(areaSelect, areaOptions, 'Select Area', selectedArea);
+    populateDealers();
+
+    divisionSelect.addEventListener('change', onDivisionChanged);
+    districtSelect.addEventListener('change', onDistrictChanged);
+    areaSelect.addEventListener('change', onAreaChanged);
+
+    document.querySelectorAll('#sellerSignupForm input[type="text"], #sellerSignupForm input[type="password"], #sellerSignupForm input[type="email"]').forEach((el) => {
+      if (!el.classList.contains('form-control')) {
+        el.classList.add('form-control');
+      }
+    });
+  })();
+</script>
 {% endblock %}

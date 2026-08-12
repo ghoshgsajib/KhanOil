@@ -1,4 +1,4 @@
-from django.contrib import messages
+﻿from django.contrib import messages
 from django.contrib.auth import login, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
@@ -14,9 +14,26 @@ from rest_framework.authtoken.models import Token
 from notifications.models import Notification
 from .forms import DealerSignupForm
 from .models import Dealer
+from accounts.bd_locations import (
+    BD_DIVISION_DISTRICTS,
+    COMMON_AREAS_30,
+    district_belongs_to_division,
+    normalize_text,
+)
 
 User = get_user_model()
 
+
+
+def _dealer_signup_context(form, selected_division='' , selected_district='' , selected_area='' ):
+    return {
+        'form': form,
+        'division_districts': BD_DIVISION_DISTRICTS,
+        'areas': COMMON_AREAS_30,
+        'selected_division': selected_division,
+        'selected_district': selected_district,
+        'selected_area': selected_area,
+    }
 
 def notify_admins(subject, body, url=''):
     admins = User.objects.filter(is_staff=True, is_active=True)
@@ -45,6 +62,18 @@ def dealer_signup(request):
 
     if request.method == 'POST':
         form = DealerSignupForm(request.POST, request.FILES)
+        division = normalize_text(request.POST.get('division'))
+        district = normalize_text(request.POST.get('district'))
+        area = normalize_text(request.POST.get('area'))
+
+        if not district_belongs_to_division(division, district):
+            messages.error(request, 'Selected district does not match the selected division.')
+            return render(request, 'dealers/dealer_signup.html', _dealer_signup_context(form, division, district, area))
+
+        if area not in COMMON_AREAS_30:
+            messages.error(request, 'Please select a valid area from the list.')
+            return render(request, 'dealers/dealer_signup.html', _dealer_signup_context(form, division, district, area))
+
         if form.is_valid():
             user = form.save()
             user.email = form.cleaned_data['email']
@@ -86,8 +115,7 @@ def dealer_signup(request):
             return render(request, 'dealers/signup_success.html')
     else:
         form = DealerSignupForm()
-    return render(request, 'dealers/dealer_signup.html', {'form': form})
-
+    return render(request, 'dealers/dealer_signup.html', _dealer_signup_context(form))
 
 @login_required
 def request_dealership(request):
@@ -187,7 +215,7 @@ def dealer_public_profile(request, dealer_id):
         except Exception:
             allowed = False
         if not allowed:
-            messages.error(request, 'You are not authorized to view this dealer profile — not in your region.')
+            messages.error(request, 'You are not authorized to view this dealer profile ΓÇö not in your region.')
             return redirect('home')
     else:
         messages.error(request, 'Only sellers, dealers and admins can view dealer profiles.')
@@ -324,7 +352,7 @@ def pending_requests_for_region(request):
 @login_required
 def seller_approve_dealer(request, dealer_id):
     """Allow an active SalesOfficer to *recommend* a Dealer request to admin if the dealer is in their region.
-    Seller recommendation does NOT change Dealer.status — final approval remains with admin."""
+    Seller recommendation does NOT change Dealer.status ΓÇö final approval remains with admin."""
     # ensure user is an active sales officer
     sales_officer = getattr(request.user, 'salesofficer', None)
     if not sales_officer or not sales_officer.is_active:
@@ -349,7 +377,7 @@ def seller_approve_dealer(request, dealer_id):
         allowed = False
 
     if not allowed:
-        messages.error(request, 'You are not authorized to recommend this dealer — not in your region.')
+        messages.error(request, 'You are not authorized to recommend this dealer ΓÇö not in your region.')
         return redirect('dealers:pending_requests')
 
     # Do NOT change dealer.status here. Instead, send a notification to admins for final approval.
@@ -381,3 +409,4 @@ def seller_approve_dealer(request, dealer_id):
 
     messages.success(request, f'You recommended {dealer.name} to admin for approval. Admin will review and approve the dealership.')
     return redirect('dealers:pending_requests')
+

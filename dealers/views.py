@@ -135,8 +135,10 @@ def dealer_dashboard(request):
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
-                'price': p.price_per_carton,
-                'cost': p.cost_price_per_carton,
+                'price': p.seller_price_per_carton,
+                'cost': p.dealer_price_per_carton,
+                'seller_price': p.seller_price_per_carton,
+                'admin_price': p.dealer_price_per_carton,
                 'total_in': total_in,
                 'total_out': total_out,
                 'pending_requests': pending_requests,
@@ -243,8 +245,25 @@ def dealer_products(request):
     if redirect_resp:
         return redirect_resp
     
+    selected_category = (request.GET.get('category') or 'all').strip().lower()
     products = Product.objects.filter(is_active=True)
-    
+    oil_types = ['soybean', 'palm', 'mustard', 'sunflower', 'rice_bran', 'blended']
+    if selected_category == 'oil':
+        products = products.filter(product_type__in=oil_types)
+    elif selected_category == 'chal':
+        products = products.exclude(product_type__in=oil_types).filter(
+            Q(name__icontains='rice') | Q(description__icontains='rice')
+        )
+    elif selected_category == 'dal':
+        products = products.exclude(product_type__in=oil_types).filter(
+            Q(name__icontains='dal') |
+            Q(name__icontains='lentil') |
+            Q(name__icontains='pulse') |
+            Q(description__icontains='dal') |
+            Q(description__icontains='lentil') |
+            Q(description__icontains='pulse')
+        )
+
     product_data = []
     for product in products:
         packages = ProductPackage.objects.filter(product=product, is_active=True)
@@ -281,8 +300,10 @@ def dealer_products(request):
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
-                'price': p.price_per_carton,
-                'cost': p.cost_price_per_carton,
+                'price': p.seller_price_per_carton,
+                'cost': p.dealer_price_per_carton,
+                'seller_price': p.seller_price_per_carton,
+                'admin_price': p.dealer_price_per_carton,
                 'total_in': total_in,
                 'total_out': total_out,
                 'pending_requests': pending_requests,
@@ -305,6 +326,7 @@ def dealer_products(request):
         'dealer': dealer,
         'product_data': product_data,
         'pending_seller_requests': pending_seller_requests,
+        'selected_category': selected_category,
     }
     
     return render(request, 'dealers/products.html', context)

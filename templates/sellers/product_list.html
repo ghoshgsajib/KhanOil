@@ -1,34 +1,88 @@
 {% extends 'base.html' %}
 {% block content %}
-  <a href="{% url 'sellers:dashboard' %}" style="display:inline-block;padding:8px 12px;margin-bottom:12px;background:#e5e7eb;border-radius:8px;text-decoration:none;color:#111;">← Back to Dashboard</a>
-  <h1>Seller Product Catalogue</h1>
-  <p>Available products for sellers.</p>
-  {% if products %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url 'sellers:dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+    <h1 class="h3 mb-0">Product Categories</h1>
+    <div style="width:78px;"></div>
+  </div>
+
+  <style>
+    .cat-card {
+      border: 1px solid #dbe2ea;
+      border-radius: 24px;
+      padding: 28px;
+      background: #fff;
+    }
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #0f172a;
+      background: #eef2ff;
+    }
+    .browse-btn {
+      display: inline-block;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 18px;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      background: linear-gradient(90deg, #10b981 0%, #f97316 100%);
+    }
+  </style>
+
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="cat-card">
+        <div class="cat-icon mb-3"><i class="bi bi-droplet-half"></i></div>
+        <h2 class="h2 mb-2">OIL</h2>
+        <p class="text-muted fs-4 mb-4">All edible oil products (soybean, palm, mustard, sunflower, rice bran, blended).</p>
+        <a class="browse-btn" href="{% url 'sellers:product_list' %}?category=oil">Browse</a>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="cat-card">
+        <div class="cat-icon mb-3"><i class="bi bi-basket2"></i></div>
+        <h2 class="h2 mb-2">Chal</h2>
+        <p class="text-muted fs-4 mb-4">Rice and rice-related products (if available).</p>
+        <a class="browse-btn" href="{% url 'sellers:product_list' %}?category=chal">Browse</a>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="cat-card">
+        <div class="cat-icon mb-3"><i class="bi bi-box-seam"></i></div>
+        <h2 class="h2 mb-2">Dal</h2>
+        <p class="text-muted fs-4 mb-4">Dal and pulse products (if available).</p>
+        <a class="browse-btn" href="{% url 'sellers:product_list' %}?category=dal">Browse</a>
+      </div>
+    </div>
+  </div>
+
+  {% if selected_category != 'all' and products %}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
       {% for item in products %}
         <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;">
-          <div style="height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
-            {% if item.product.image %}
-              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="max-height:180px;max-width:100%;object-fit:contain;" />
-            {% else %}
-              <div style="color:#6b7280;font-size:14px;">No image available</div>
-            {% endif %}
-          </div>
-          <div style="padding:16px;">
-            <h2 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }}</h2>
-            <p style="margin:0 0 6px;"><strong>Size:</strong> {{ item.size }}</p>
-            <p style="margin:0 0 6px;"><strong>Price:</strong> {{ item.price_per_carton }}</p>
-            <p style="margin:0 0 6px;"><strong>Cartons:</strong> {{ item.bottles_per_carton }}</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;">Order Now</a>
-              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;">View details</a>
-              <a href="{% url 'sellers:product_request' item.pk %}" style="display:inline-block;padding:8px 12px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;">Request to Dealer</a>
-            </div>
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%;height:170px;object-fit:cover;display:block;">
+          {% else %}
+            <div style="height:170px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#64748b;">No Image</div>
+          {% endif %}
+          <div style="padding:14px;">
+            <h3 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }} - {{ item.size }}</h3>
+            <p style="margin:0 0 6px;color:#475569;">{{ item.product.description|default:'No description' }}</p>
+            <p style="margin:0 0 6px;"><strong>Per Carton Price:</strong> ৳{{ item.price_per_carton }}</p>
+            <p style="margin:0 0 8px;"><strong>Carton Pack:</strong> {{ item.bottles_per_carton }} bottles</p>
+            <a href="{% url 'sellers:product_order' item.pk %}" class="btn btn-sm btn-success">Order from Dealer</a>
           </div>
         </div>
       {% endfor %}
     </div>
-  {% else %}
+  {% elif selected_category != 'all' %}
     <p>No active products available.</p>
   {% endif %}
 {% endblock %}

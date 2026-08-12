@@ -9,7 +9,7 @@ class Product(models.Model):
         ('rice_bran', 'Rice Bran Oil'),
         ('blended', 'Blended Oil'),
     ]
-    
+
     name = models.CharField(max_length=100)
     code = models.CharField(max_length=20, unique=True)
     product_type = models.CharField(max_length=20, choices=PRODUCT_TYPES, default='soybean')
@@ -31,16 +31,27 @@ class ProductPackage(models.Model):
         ('10L', '10 Liters'),
         ('20L', '20 Liters'),
     ]
-    
+
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='packages')
     size = models.CharField(max_length=20, choices=PACKAGE_SIZES)
     bottles_per_carton = models.IntegerField()
     carton_weight_kg = models.DecimalField(max_digits=5, decimal_places=2)
     price_per_carton = models.DecimalField(max_digits=10, decimal_places=2)
-    # Cost price for the dealer / wholesale cost per carton. Optional, used to compute profit/loss.
+    # Dealer -> Seller price. Keep existing field to avoid migrations.
+    # Admin -> Dealer price is stored in cost_price_per_carton.
     cost_price_per_carton = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     min_cartons = models.IntegerField(default=5)
     is_active = models.BooleanField(default=True)
-    
+
     def __str__(self):
         return f"{self.product.name} - {self.size}"
+
+    @property
+    def dealer_price_per_carton(self):
+        """Price dealer pays to admin/distributor."""
+        return self.cost_price_per_carton if self.cost_price_per_carton and self.cost_price_per_carton > 0 else self.price_per_carton
+
+    @property
+    def seller_price_per_carton(self):
+        """Price seller pays to dealer."""
+        return self.price_per_carton

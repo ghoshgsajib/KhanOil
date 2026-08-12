@@ -1,193 +1,233 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="row align-items-center g-4 mb-5">
-  <div class="col-lg-4 text-center text-lg-start">
-    <img src="/media/products/images/logo.jpeg" alt="Standard Vegetable Oil logo" class="img-fluid" style="max-height:140px;max-width:100%;object-fit:contain;" />
-  </div>
-  <div class="col-lg-8">
-    <div class="p-4 rounded-4 shadow-sm border bg-white">
-      <h1 class="display-6 fw-bold text-primary mb-3">Standard Vegetable Oil</h1>
-      <p class="lead mb-3">Welcome to Standard Vegetable Oil - quality edible oils and products trusted by dealers and shops.</p>
-      <p class="mb-0">We supply dependable products across regions with a focus on quality, affordability, and long-term partnerships.</p>
-    </div>
-  </div>
-</section>
+<style>
+  .home-shell {
+    background: radial-gradient(circle at top right, #e8f8ef 0%, #f8fafc 48%, #f8fafc 100%);
+    border-radius: 24px;
+    padding: 20px;
+  }
+  .hero-panel {
+    border: 1px solid #dde7f2;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(23, 52, 82, 0.08);
+  }
+  .hero-brand {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 18px;
+    background: #f5f7fb;
+    border: 1px solid #e4e9f0;
+    padding: 8px;
+  }
+  .product-card {
+    border-radius: 16px;
+    border: 1px solid #e4eaf2;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(23, 52, 82, 0.12);
+  }
+  .cert-list li {
+    margin-bottom: 8px;
+  }
+  .cert-list i {
+    color: #16a34a;
+    margin-right: 6px;
+  }
+</style>
 
-<section class="mb-5">
-  <div class="card shadow-sm border-0 bg-light">
-    <div class="card-body p-4">
-      <div class="row align-items-center g-4">
-        <div class="col-md-3 text-center">
-          <img src="/media/products/images/charman_iMage.jpeg" alt="Chairman" class="img-fluid rounded-circle shadow-sm" style="max-height:180px;width:180px;object-fit:cover;" />
-        </div>
-        <div class="col-md-9">
-          <h2 class="h4 fw-bold mb-3">Chairman's Message</h2>
-          <p class="mb-0 text-muted">
-            Welcome to Standard Vegetable Oil. Our mission is to provide nutritious, affordable edible oils to communities and businesses.
-            We prioritise quality, sustainability, and strong partnerships with dealers and retailers.
-          </p>
-        </div>
-      </div>
+<div class="home-shell">
+  <section class="row align-items-center g-4 mb-5">
+    <div class="col-lg-4 text-center text-lg-start">
+      <img src="/media/products/images/logo.jpeg" alt="Standard Vegetable Oil logo" class="hero-brand" onerror="this.src='/media/products/images/10000500061.jpg'" />
     </div>
-  </div>
-</section>
-
-<section class="mb-5">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-    <div>
-      <span class="badge bg-success rounded-pill px-3 py-2 mb-2">Standard Vegetable Oil</span>
-      <h2 class="h2 fw-bold text-primary mb-1">Products</h2>
-    </div>
-    <span class="badge text-bg-light border px-3 py-2">Freshly packed • Certified • Quality assured</span>
-  </div>
-
-  <div class="row g-4">
-    <div class="col-md-4">
-      <article class="card h-100 border-0 shadow-sm product-card">
-        <div class="card-body text-center py-4">
-          <img src="/media/products/images/khrishi_oil.jpeg" alt="Khrishi Oil" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" />
-          <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil</h3>
-          <p class="text-muted small mb-2">A balanced daily cooking oil for families and retailers.</p>
-          <div class="text-start">
-            <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
-            <p class="mb-1"><strong>Pack:</strong> 1 Litre</p>
-            <p class="mb-0"><strong>Quality:</strong> Fresh, smooth, and hygienic processing.</p>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <div class="col-md-4">
-      <article class="card h-100 border-0 shadow-sm product-card">
-        <div class="card-body text-center py-4">
-          <img src="/media/products/images/khrishi_oil_1kG.jpeg" alt="Khrishi Oil 1 KG" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" />
-          <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil 1 KG</h3>
-          <p class="text-muted small mb-2">Perfect for smart household consumption and kitchen needs.</p>
-          <div class="text-start">
-            <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
-            <p class="mb-1"><strong>Pack:</strong> 1 KG</p>
-            <p class="mb-0"><strong>Quality:</strong> Safe and reliable daily cooking solution.</p>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <div class="col-md-4">
-      <article class="card h-100 border-0 shadow-sm product-card">
-        <div class="card-body text-center py-4">
-          <img src="/media/products/images/krishi_oil_2kg.jpeg" alt="Krishi Oil 2 KG" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" />
-          <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil 2 KG</h3>
-          <p class="text-muted small mb-2">Retail-ready carton packing for shops, dealers, and kitchens.</p>
-          <div class="text-start">
-            <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
-            <p class="mb-1"><strong>Pack:</strong> 2 KG</p>
-            <p class="mb-0"><strong>Quality:</strong> Standard-grade edible vegetable oil.</p>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="mb-5">
-  <div class="row g-4 align-items-stretch">
     <div class="col-lg-8">
-      <div class="card shadow-sm border-0 h-100">
-        <div class="card-body">
-          <h2 class="h4 fw-bold mb-3">Price List</h2>
-          <div class="text-center">
-            <img src="/media/products/images/selected_price_lIst.jpeg" alt="Selected Price List" class="img-fluid rounded border shadow-sm" style="max-height:500px;object-fit:contain;" />
+      <div class="p-4 hero-panel">
+        <h1 class="display-6 fw-bold text-primary mb-3">Standard Vegetable Oil</h1>
+        <p class="lead mb-3">Welcome to Standard Vegetable Oil - quality edible oils and products trusted by dealers and shops.</p>
+        <p class="mb-0 text-muted">We supply dependable products across regions with a focus on quality, affordability, and long-term partnerships.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="card shadow-sm border-0 bg-light" style="border-radius:18px;">
+      <div class="card-body p-4">
+        <div class="row align-items-center g-4">
+          <div class="col-md-3 text-center">
+            <img src="/media/products/images/charman_iMage.jpeg" alt="Chairman" class="img-fluid rounded-circle shadow-sm" style="max-height:180px;width:180px;object-fit:cover;" onerror="this.src='/media/products/images/10000500061.jpg'" />
+          </div>
+          <div class="col-md-9">
+            <h2 class="h4 fw-bold mb-3">Chairman's Message</h2>
+            <p class="mb-0 text-muted">
+              Welcome to Standard Vegetable Oil. Our mission is to provide nutritious, affordable edible oils to communities and businesses.
+              We prioritise quality, sustainability, and strong partnerships with dealers and retailers.
+            </p>
           </div>
         </div>
       </div>
     </div>
-    <div class="col-lg-4">
-      <div class="card shadow-sm border-0 h-100 bg-success-subtle">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <span class="badge rounded-circle bg-success text-white p-3"><i class="bi bi-shield-check"></i></span>
-            <div>
-              <h2 class="h4 fw-bold mb-1">Certified Quality</h2>
-              <p class="mb-0 text-muted small">Standard Vegetable Oil</p>
+  </section>
+
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <div>
+        <span class="badge bg-success rounded-pill px-3 py-2 mb-2">Standard Vegetable Oil</span>
+        <h2 class="h2 fw-bold text-primary mb-1">Products</h2>
+      </div>
+      <span class="badge text-bg-light border px-3 py-2">Freshly packed | Certified | Quality assured</span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <article class="card h-100 shadow-sm product-card">
+          <div class="card-body text-center py-4">
+            <img src="/media/products/images/khrishi_oil.jpeg" alt="Krishi Oil" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" onerror="this.src='/media/products/images/10000500061.jpg'" />
+            <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil</h3>
+            <p class="text-muted small mb-2">A balanced daily cooking oil for families and retailers.</p>
+            <div class="text-start">
+              <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
+              <p class="mb-1"><strong>Pack:</strong> 1 Litre</p>
+              <p class="mb-0"><strong>Quality:</strong> Fresh, smooth, and hygienic processing.</p>
             </div>
           </div>
-          <p class="text-muted">Our processing and packing system is built around food-grade safety, freshness, and transparent supply support.</p>
-          <ul class="list-unstyled small text-muted mb-0">
-            <li><span class="text-success">✓</span> Food safety focused</li>
-            <li><span class="text-success">✓</span> Fresh daily packing</li>
-            <li><span class="text-success">✓</span> Dealer and shop ready</li>
-            <li><span class="text-success">✓</span> Quality assurance support</li>
-          </ul>
-        </div>
+        </article>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="mb-5">
-  <h2 class="h4 fw-bold mb-3">Quick Access</h2>
-  <div class="row g-3">
-    <div class="col-12 col-md-6 col-lg-3">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body">
-          <h3 class="h6 fw-bold">General</h3>
-          <p class="small text-muted">Company info and product overview.</p>
-          <a href="/" class="btn btn-outline-primary btn-sm">Home</a>
-        </div>
+      <div class="col-md-4">
+        <article class="card h-100 shadow-sm product-card">
+          <div class="card-body text-center py-4">
+            <img src="/media/products/images/khrishi_oil_1kG.jpeg" alt="Krishi Oil 1 KG" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" onerror="this.src='/media/products/images/10000500061.jpg'" />
+            <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil 1 KG</h3>
+            <p class="text-muted small mb-2">Perfect for smart household consumption and kitchen needs.</p>
+            <div class="text-start">
+              <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
+              <p class="mb-1"><strong>Pack:</strong> 1 KG</p>
+              <p class="mb-0"><strong>Quality:</strong> Safe and reliable daily cooking solution.</p>
+            </div>
+          </div>
+        </article>
       </div>
-    </div>
-    <div class="col-12 col-md-6 col-lg-3">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body">
-          <h3 class="h6 fw-bold">Dealer Portal</h3>
-          <p class="small text-muted">Request dealership, manage orders, and view invoices.</p>
-          {% if user.is_authenticated and user.profile.role == 'dealer' %}
-            <a href="/dealers/dashboard/" class="btn btn-outline-primary btn-sm d-block mb-1">Dashboard</a>
-            <a href="/orders/invoices/list/" class="btn btn-outline-primary btn-sm d-block">Invoices</a>
-          {% else %}
-            <a href="/dealers/signup/" class="btn btn-outline-primary btn-sm d-block mb-1">Sign up</a>
-            <a href="/accounts/login/" class="btn btn-outline-primary btn-sm d-block">Login</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-6 col-lg-3">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body">
-          <h3 class="h6 fw-bold">Seller Portal</h3>
-          <p class="small text-muted">Access your dashboard, invoices, and seller tools.</p>
-          {% if user.is_authenticated and user.profile.role == 'seller' %}
-            <a href="/sellers/dashboard/" class="btn btn-outline-success btn-sm d-block mb-1">Dashboard</a>
-            <a href="/orders/invoices/seller/" class="btn btn-outline-success btn-sm d-block">Invoices</a>
-          {% else %}
-            <a href="/sellers/signup/" class="btn btn-outline-success btn-sm d-block mb-1">Sign up</a>
-            <a href="/accounts/login/" class="btn btn-outline-success btn-sm d-block">Login</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    {% if user.is_staff %}
-    <div class="col-12 col-md-6 col-lg-3">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body">
-          <h3 class="h6 fw-bold">Admin</h3>
-          <p class="small text-muted">Administration dashboard.</p>
-          <a href="/admin/" class="btn btn-outline-dark btn-sm">Open Admin</a>
-        </div>
-      </div>
-    </div>
-    {% endif %}
-  </div>
-</section>
 
-<section>
-  <h2 class="h4 fw-bold mb-3">Our Collaborations</h2>
-  <p class="text-muted">We proudly collaborate with regional distributors and retail partners.</p>
-  <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
-    <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 1</div>
-    <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 2</div>
-    <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 3</div>
-  </div>
-</section>
+      <div class="col-md-4">
+        <article class="card h-100 shadow-sm product-card">
+          <div class="card-body text-center py-4">
+            <img src="/media/products/images/krishi_oil_2kg.jpeg" alt="Krishi Oil 2 KG" class="img-fluid rounded" style="max-height:210px;object-fit:contain;" onerror="this.src='/media/products/images/10000500061.jpg'" />
+            <h3 class="h5 fw-bold mt-3 mb-2">Krishi Oil 2 KG</h3>
+            <p class="text-muted small mb-2">Retail-ready carton packing for shops, dealers, and kitchens.</p>
+            <div class="text-start">
+              <p class="mb-1"><strong>Product:</strong> Standard Vegetable Oil</p>
+              <p class="mb-1"><strong>Pack:</strong> 2 KG</p>
+              <p class="mb-0"><strong>Quality:</strong> Standard-grade edible vegetable oil.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100" style="border-radius:16px;">
+          <div class="card-body">
+            <h2 class="h4 fw-bold mb-3">Price List</h2>
+            <div class="text-center">
+              <img src="/media/products/images/selected_price_lIst.jpeg" alt="Selected Price List" class="img-fluid rounded border shadow-sm" style="max-height:500px;object-fit:contain;" onerror="this.src='/media/products/images/10000500061.jpg'" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100 bg-success-subtle" style="border-radius:16px;">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="badge rounded-circle bg-success text-white p-3"><i class="bi bi-shield-check"></i></span>
+              <div>
+                <h2 class="h4 fw-bold mb-1">Certified Quality</h2>
+                <p class="mb-0 text-muted small">Standard Vegetable Oil</p>
+              </div>
+            </div>
+            <p class="text-muted">Our processing and packing system is built around food-grade safety, freshness, and transparent supply support.</p>
+            <ul class="list-unstyled small text-muted mb-0 cert-list">
+              <li><i class="bi bi-check-circle-fill"></i> Food safety focused</li>
+              <li><i class="bi bi-check-circle-fill"></i> Fresh daily packing</li>
+              <li><i class="bi bi-check-circle-fill"></i> Dealer and shop ready</li>
+              <li><i class="bi bi-check-circle-fill"></i> Quality assurance support</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <h2 class="h4 fw-bold mb-3">Quick Access</h2>
+    <div class="row g-3">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0" style="border-radius:14px;">
+          <div class="card-body">
+            <h3 class="h6 fw-bold"><i class="bi bi-house-door text-primary me-1"></i> General</h3>
+            <p class="small text-muted">Company info and product overview.</p>
+            <a href="/" class="btn btn-outline-primary btn-sm">Home</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0" style="border-radius:14px;">
+          <div class="card-body">
+            <h3 class="h6 fw-bold"><i class="bi bi-shop text-primary me-1"></i> Dealer Portal</h3>
+            <p class="small text-muted">Request dealership, manage orders, and view invoices.</p>
+            {% if user.is_authenticated and user.profile.role == 'dealer' %}
+              <a href="/dealers/dashboard/" class="btn btn-outline-primary btn-sm d-block mb-1">Dashboard</a>
+              <a href="/orders/invoices/list/" class="btn btn-outline-primary btn-sm d-block">Invoices</a>
+            {% else %}
+              <a href="/dealers/signup/" class="btn btn-outline-primary btn-sm d-block mb-1">Sign up</a>
+              <a href="/accounts/login/" class="btn btn-outline-primary btn-sm d-block">Login</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0" style="border-radius:14px;">
+          <div class="card-body">
+            <h3 class="h6 fw-bold"><i class="bi bi-person-badge text-success me-1"></i> Seller Portal</h3>
+            <p class="small text-muted">Access your dashboard, invoices, and seller tools.</p>
+            {% if user.is_authenticated and user.profile.role == 'seller' %}
+              <a href="/sellers/dashboard/" class="btn btn-outline-success btn-sm d-block mb-1">Dashboard</a>
+              <a href="/orders/invoices/seller/" class="btn btn-outline-success btn-sm d-block">Invoices</a>
+            {% else %}
+              <a href="/sellers/signup/" class="btn btn-outline-success btn-sm d-block mb-1">Sign up</a>
+              <a href="/accounts/login/" class="btn btn-outline-success btn-sm d-block">Login</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% if user.is_staff %}
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0" style="border-radius:14px;">
+          <div class="card-body">
+            <h3 class="h6 fw-bold"><i class="bi bi-gear text-dark me-1"></i> Admin</h3>
+            <p class="small text-muted">Administration dashboard.</p>
+            <a href="/admin/" class="btn btn-outline-dark btn-sm">Open Admin</a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h4 fw-bold mb-3">Our Collaborations</h2>
+    <p class="text-muted">We proudly collaborate with regional distributors and retail partners.</p>
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
+      <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 1</div>
+      <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 2</div>
+      <div class="px-3 py-2 border rounded bg-white shadow-sm">Partner 3</div>
+    </div>
+  </section>
+</div>
 {% endblock %}
-

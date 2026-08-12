@@ -1,67 +1,197 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block content %}
-  <h1>Dealer Signup</h1>
-  <p>Create your dealer account and submit a dealership request for admin review.</p>
-  <form method="post" enctype="multipart/form-data" style="max-width:700px;">
-    {% csrf_token %}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-      <div>
-        {{ form.username.label_tag }}<br>
-        {{ form.username }}
-      </div>
-      <div>
-        {{ form.email.label_tag }}<br>
-        {{ form.email }}
-      </div>
-      <div>
-        {{ form.password1.label_tag }}<br>
-        {{ form.password1 }}
-      </div>
-      <div>
-        {{ form.password2.label_tag }}<br>
-        {{ form.password2 }}
-      </div>
-      <div style="grid-column: span 2;">
-        {{ form.name.label_tag }}<br>
-        {{ form.name }}
-      </div>
-      <div style="grid-column: span 2;">
-        {{ form.owner_name.label_tag }}<br>
-        {{ form.owner_name }}
-      </div>
-      <div>
-        {{ form.phone.label_tag }}<br>
-        {{ form.phone }}
-      </div>
-      <div>
-        {{ form.trade_license.label_tag }}<br>
-        {{ form.trade_license }}
-      </div>
-      <div>
-        {{ form.vat_reg.label_tag }}<br>
-        {{ form.vat_reg }}
-      </div>
-      <div>
-        {{ form.division.label_tag }}<br>
-        {{ form.division }}
-      </div>
-      <div>
-        {{ form.district.label_tag }}<br>
-        {{ form.district }}
-      </div>
-      <div>
-        {{ form.area.label_tag }}<br>
-        {{ form.area }}
-      </div>
-      <div style="grid-column: span 2;">
-        {{ form.address.label_tag }}<br>
-        {{ form.address }}
-      </div>
-      <div style="grid-column: span 2;">
-        {{ form.photo.label_tag }}<br>
-        {{ form.photo }}
-      </div>
+<style>
+  .dealer-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .dealer-hero {
+    border-radius: 24px;
+    background: linear-gradient(120deg, #0b2545 0%, #134074 48%, #8da9c4 100%);
+    color: #f3f8ff;
+    padding: 26px 28px;
+    box-shadow: 0 18px 50px rgba(11, 37, 69, 0.22);
+    margin-bottom: 18px;
+  }
+  .dealer-card {
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 20px 55px rgba(13, 30, 52, 0.14);
+    background: #ffffff;
+  }
+  .dealer-card .form-control,
+  .dealer-card .form-select {
+    border-radius: 12px;
+    min-height: 44px;
+  }
+  .btn-dealer {
+    background: #134074;
+    color: #fff;
+    border-radius: 12px;
+    border: none;
+    padding: 12px 18px;
+    font-weight: 700;
+  }
+  .btn-dealer:hover {
+    background: #0b2545;
+    color: #fff;
+  }
+</style>
+
+<div class="dealer-wrap">
+  <div class="dealer-hero">
+    <h2 class="mb-1">Dealer Registration</h2>
+    <p class="mb-0">Submit your dealership request with business and location details for approval.</p>
+  </div>
+
+  <div class="card dealer-card">
+    <div class="card-body p-4 p-md-5">
+      {% if form.errors %}
+        <div class="alert alert-danger">Please fix form errors and submit again.</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" id="dealerSignupForm">
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Login Username</label>
+            {{ form.username }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Business Email</label>
+            {{ form.email }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Password</label>
+            {{ form.password1 }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            {{ form.password2 }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Dealer Name</label>
+            {{ form.name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Owner Name</label>
+            {{ form.owner_name }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Trade License</label>
+            {{ form.trade_license }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">VAT Registration</label>
+            {{ form.vat_reg }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Division</label>
+            <select name="division" id="divisionSelect" class="form-select" required data-selected="{{ selected_division|default:'' }}">
+              <option value="">Select Division</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">District</label>
+            <select name="district" id="districtSelect" class="form-select" required data-selected="{{ selected_district|default:'' }}">
+              <option value="">Select District</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Area</label>
+            <select name="area" id="areaSelect" class="form-select" required data-selected="{{ selected_area|default:'' }}">
+              <option value="">Select Area</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Address</label>
+            {{ form.address }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Photo (Optional)</label>
+            {{ form.photo }}
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" class="btn btn-dealer">Submit Dealer Request</button>
+          <a href="/accounts/login/" class="btn btn-outline-secondary">Already have an account</a>
+        </div>
+      </form>
     </div>
-    <button type="submit" style="margin-top:18px;">Submit Dealer Request</button>
-  </form>
+  </div>
+</div>
+
+{{ division_districts|json_script:"bdDivisionDistricts" }}
+{{ areas|json_script:"bdAreas" }}
+
+<script>
+  (function () {
+    const divisionsMap = JSON.parse(document.getElementById('bdDivisionDistricts').textContent || '{}');
+    const areaOptions = JSON.parse(document.getElementById('bdAreas').textContent || '[]');
+
+    const divisionSelect = document.getElementById('divisionSelect');
+    const districtSelect = document.getElementById('districtSelect');
+    const areaSelect = document.getElementById('areaSelect');
+
+    const selectedDivision = divisionSelect.dataset.selected || '';
+    const selectedDistrict = districtSelect.dataset.selected || '';
+    const selectedArea = areaSelect.dataset.selected || '';
+
+    function populateSelect(selectEl, items, placeholder, selected) {
+      selectEl.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = placeholder;
+      selectEl.appendChild(first);
+
+      items.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        if (selected && selected === item) {
+          opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function onDivisionChanged() {
+      const division = divisionSelect.value;
+      const districts = divisionsMap[division] || [];
+      populateSelect(districtSelect, districts, 'Select District', '');
+      populateSelect(areaSelect, areaOptions, 'Select Area', '');
+    }
+
+    function onDistrictChanged() {
+      populateSelect(areaSelect, areaOptions, 'Select Area', '');
+    }
+
+    populateSelect(divisionSelect, Object.keys(divisionsMap), 'Select Division', selectedDivision);
+    if (selectedDivision) {
+      populateSelect(districtSelect, divisionsMap[selectedDivision] || [], 'Select District', selectedDistrict);
+    }
+    populateSelect(areaSelect, areaOptions, 'Select Area', selectedArea);
+
+    divisionSelect.addEventListener('change', onDivisionChanged);
+    districtSelect.addEventListener('change', onDistrictChanged);
+
+    document.querySelectorAll('#dealerSignupForm input[type="text"], #dealerSignupForm input[type="password"], #dealerSignupForm input[type="email"], #dealerSignupForm textarea').forEach((el) => {
+      if (!el.classList.contains('form-control')) {
+        el.classList.add('form-control');
+      }
+    });
+  })();
+</script>
 {% endblock %}
