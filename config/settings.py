@@ -41,8 +41,10 @@ INSTALLED_APPS = [
     'corsheaders',
     # Our apps
     'accounts',
+    'categories',
     'dealers',
     'sales_officers',
+    'sellers',
     'products',
     'orders',
     'stock',
