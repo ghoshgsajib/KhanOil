@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block content %}
+{% block nav_extras %}
+  <li class="nav-item me-2">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'dealers:seller_detail' seller.id %}">Seller Profile</a>
+  </li>
+  <li class="nav-item me-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'dealers:seller_orders' seller.id %}">Seller Orders</a>
+  </li>
+{% endblock %}
+
+<div class="container mt-4">
+  <div class="row mb-3 align-items-center">
+    <div class="col-auto">
+      <div class="position-relative text-center">
+        {% if seller.photo_url %}
+          <img src="{{ seller.photo_url }}" alt="{{ seller.name }}" class="rounded-circle border" style="width:110px;height:110px;object-fit:cover;">
+        {% else %}
+          <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center" style="width:110px;height:110px;">
+            <i class="bi bi-person" style="font-size:36px;color:rgba(0,0,0,0.35)"></i>
+          </div>
+        {% endif %}
+        <!-- back button near image -->
+        <a href="{% url 'dealers:sales_officers' %}" class="btn btn-sm btn-outline-secondary position-absolute" style="left: -10px; top: -10px;" title="Back to Sellers">← Back</a>
+      </div>
+    </div>
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h4 mb-0">Seller: {{ seller.name }}</h1>
+        <div class="text-muted">Employee ID: <strong>{{ seller.employee_id }}</strong></div>
+      </div>
+      <p class="mb-2 mt-2"><strong>Phone:</strong> {{ seller.phone }} | <strong>Email:</strong> {{ seller.email }}</p>
+      <p class="mb-0"><strong>Area:</strong> {{ seller.area }} | <strong>District:</strong> {{ seller.district }} | <strong>Division:</strong> {{ seller.division }}</p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h6 class="card-title">Total Orders</h6>
+          <p class="h4 mb-0">{{ total_orders }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h6 class="card-title">Delivered Revenue</h6>
+          <p class="h5 mb-0">৳{{ delivered_revenue }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h6 class="card-title">Pending Orders</h6>
+          <p class="h4 mb-0">{{ pending_orders }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h5 class="mb-2">Shops</h5>
+  {% if shops %}
+    <ul class="list-group mb-3">
+    {% for shop in shops %}
+      <li class="list-group-item">{{ shop.name }} - {{ shop.owner_name }} <small class="text-muted">({{ shop.area }})</small></li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p>No shops assigned to this seller yet.</p>
+  {% endif %}
+
+  <h5 class="mb-2">Top Products Sold</h5>
+  {% if product_sales %}
+    <div class="table-responsive mb-3">
+      <table class="table table-sm">
+        <thead class="table-light"><tr><th>Product</th><th class="text-end">Package</th><th class="text-end">Cartons</th><th class="text-end">Revenue</th></tr></thead>
+        <tbody>
+        {% for p in product_sales %}
+          <tr>
+            <td>{{ p.product_name }}</td>
+            <td class="text-end">{{ p.package_size }}</td>
+            <td class="text-end">{{ p.total_cartons }}</td>
+            <td class="text-end">৳{{ p.revenue }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No product sales yet.</p>
+  {% endif %}
+
+  <h5 class="mb-2">Recent Orders</h5>
+  {% if recent_orders %}
+    <div class="table-responsive mb-3">
+      <table class="table table-hover">
+        <thead class="table-light"><tr><th>Order</th><th>Shop</th><th>Status</th><th class="text-end">Total</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+          <tr>
+            <td><a href="{% url 'orders:invoice_detail' o.pk %}">{{ o.order_number }}</a></td>
+            <td>{{ o.shop.name }}</td>
+            <td>{{ o.status|title }}</td>
+            <td class="text-end">৳{{ o.total_amount }}</td>
+            <td>{{ o.order_date|date:'Y-m-d' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No recent orders.</p>
+  {% endif %}
+
+  <div class="mt-3"><a href="{% url 'dealers:sales_officers' %}" class="btn btn-secondary">Back to Sellers</a> <a href="{% url 'dealers:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a></div>
+</div>
+{% endblock %}

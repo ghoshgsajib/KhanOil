@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+  <a href="{% url 'sellers:dashboard' %}" style="display:inline-block;padding:8px 12px;margin-bottom:12px;background:#e5e7eb;border-radius:8px;text-decoration:none;color:#111;">← Back to Dashboard</a>
+  <h1>Seller Product Catalogue</h1>
+  <p>Available products for sellers.</p>
+  {% if products %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+      {% for item in products %}
+        <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;">
+          <div style="height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="max-height:180px;max-width:100%;object-fit:contain;" />
+            {% else %}
+              <div style="color:#6b7280;font-size:14px;">No image available</div>
+            {% endif %}
+          </div>
+          <div style="padding:16px;">
+            <h2 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }}</h2>
+            <p style="margin:0 0 6px;"><strong>Size:</strong> {{ item.size }}</p>
+            <p style="margin:0 0 6px;"><strong>Price:</strong> {{ item.price_per_carton }}</p>
+            <p style="margin:0 0 6px;"><strong>Cartons:</strong> {{ item.bottles_per_carton }}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;">Order Now</a>
+              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;">View details</a>
+              <a href="{% url 'sellers:product_request' item.pk %}" style="display:inline-block;padding:8px 12px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;">Request to Dealer</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No active products available.</p>
+  {% endif %}
+{% endblock %}

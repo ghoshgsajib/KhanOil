@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Seller Sign up</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p><label>Name: <input name="name"></label></p>
+    <p><label>Employee ID (optional): <input name="employee_id"></label></p>
+    <p><label>Phone: <input name="phone"></label></p>
+    <p><label>Email: <input name="email"></label></p>
+    <p><label>Address: <textarea name="address"></textarea></label></p>
+    <p><label>Division: <input name="division"></label></p>
+    <p><label>District: <input name="district"></label></p>
+    <p><label>Area: <input name="area"></label></p>
+    {% if dealers %}
+      <p><label>Request approval from dealer:
+        <select name="dealer_id" class="form-control">
+          <option value="">-- Select dealer (optional) --</option>
+          {% for dealer in dealers %}
+            <option value="{{ dealer.id }}">{{ dealer.name }}{% if dealer.area %} — {{ dealer.area }}{% endif %}{% if dealer.district %}, {{ dealer.district }}{% endif %}{% if dealer.division %}, {{ dealer.division }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label></p>
+      <p class="text-muted">If you select a dealer, your request goes directly to that dealer for approval. Otherwise, any dealer in your region may approve it.</p>
+    {% endif %}
+    <p><label>Photo: <input type="file" name="photo" accept="image/*"></label></p>
+    <button type="submit">Sign up as seller</button>
+  </form>
+{% endblock %}

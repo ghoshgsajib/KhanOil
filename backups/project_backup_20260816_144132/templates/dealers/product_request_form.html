@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h4">Request Product: {{ product.product.name }} — {{ product.size }}</h1>
+  <p class="text-muted">Submit a request to admin to add or supply this product package.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">{{ form.product_package.label_tag }}{{ form.product_package }}</div>
+    <div class="mb-3">{{ form.requested_cartons.label_tag }}{{ form.requested_cartons }}</div>
+    <div class="mb-3">{{ form.note.label_tag }}{{ form.note }}</div>
+    <button class="btn btn-warning">Send Request</button>
+    <a href="{% url 'sellers:product_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice {{ order.order_number }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; }
+        th { background: #f0f0f0; }
+        .summary td { border: none; }
+        .summary th { border: none; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>Invoice: {{ order.order_number }}</h1>
+    <p><strong>Dealer:</strong> {{ order.dealer.name }}</p>
+    <p><strong>Shop:</strong> {{ order.shop.name }}</p>
+    <p><strong>Sales Officer:</strong> {{ order.sales_officer.name }}</p>
+    <p><strong>Order Date:</strong> {{ order.order_date }}</p>
+
+    <h2>Items</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Package</th>
+                <th>Quantity</th>
+                <th>Price/Carton</th>
+                <th>Total Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product_package.product.name }}</td>
+                <td>{{ item.product_package.size }}</td>
+                <td>{{ item.carton_quantity }}</td>
+                <td>{{ item.price_per_carton }}</td>
+                <td>{{ item.total_price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="summary">
+        <tr><th>Total Amount:</th><td>{{ order.total_amount }}</td></tr>
+        <tr><th>Amount Paid:</th><td>{{ order.amount_paid }}</td></tr>
+        <tr><th>Due Amount:</th><td>{{ due_amount }}</td></tr>
+        <tr><th>Payment Status:</th><td>{{ order.payment_status }}</td></tr>
+    </table>
+</body>
+</html>

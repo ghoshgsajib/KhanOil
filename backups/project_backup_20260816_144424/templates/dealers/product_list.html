@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="container mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h1 class="h4">Product Management</h1>
+        <p class="mb-0">All active product packages available to dealers.</p>
+      </div>
+    </div>
+
+    {% if products %}
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        {% for item in products %}
+          <div class="col">
+            <div class="card h-100 shadow-sm">
+              {% if item.product.image %}
+                <div class="position-relative" style="height:180px;">
+                  <img src="{{ item.product.image.url }}" class="card-img-top h-100 w-100" alt="{{ item.product.name }}" style="object-fit:contain;" />
+
+                  <a href="{% url 'dealers:product_request' item.pk %}?modal=1" class="btn btn-sm btn-warning position-absolute" style="top:8px;right:8px;z-index:10;" title="Order from Admin">
+                    <i class="bi bi-cart-plus"></i>
+                  </a>
+                </div>
+              {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light position-relative" style="height:180px;color:#6b7280;">
+                  No image available
+                  <a href="{% url 'dealers:product_request' item.pk %}?modal=1" class="btn btn-sm btn-warning position-absolute" style="top:8px;right:8px;z-index:10;" title="Order from Admin">
+                    <i class="bi bi-cart-plus"></i>
+                  </a>
+                </div>
+              {% endif %}
+              <div class="card-body">
+                <h5 class="card-title">{{ item.product.name }}</h5>
+                <p class="mb-1"><strong>Size:</strong> {{ item.size }}</p>
+                <p class="mb-1"><strong>Price/Carton:</strong> ৳{{ item.price_per_carton }}</p>
+                <p class="mb-1"><strong>Cartons:</strong> {{ item.bottles_per_carton }}</p>
+                <p class="mb-1"><strong>Weight:</strong> {{ item.carton_weight_kg }} kg</p>
+                <p class="mb-1"><strong>Min order:</strong> {{ item.min_cartons }} cartons</p>
+                <p class="text-muted small">{{ item.product.description|default:'No description provided.' }}</p>
+              </div>
+              <div class="card-footer bg-white d-flex gap-2 align-items-center">
+                <a href="{% url 'dealers:product_detail' item.pk %}" class="btn btn-sm btn-primary">View details</a>
+
+                <div class="ms-2 d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-primary ajax-modal" href="{% url 'dealers:product_order_from_dealer' item.pk %}" title="Create an order via a selected sales officer">Order via Seller</a>
+                  <a class="btn btn-sm btn-outline-success ajax-modal" href="{% url 'dealers:receive_from_seller' item.pk %}" title="Record stock received from a sales officer">Receive from Seller</a>
+                  <a class="btn btn-sm btn-warning ajax-modal" href="{% url 'dealers:product_request' item.pk %}" title="Request this product/package from Admin">Request Stock Update</a>
+                </div>
+
+                {% if user.is_staff %}
+                  <div class="ms-auto"><a class="btn btn-sm btn-outline-secondary" href="/admin/stock/stockentry/">Manage Stock (Admin)</a></div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No active product packages found.</p>
+    {% endif %}
+  </div>
+{% endblock %}

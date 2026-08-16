@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="container mt-3">
+    <h1 class="h4">Stock Management</h1>
+    <p class="mb-1">Stock entries for <strong>{{ dealer.name }}</strong>.</p>
+    <p class="mb-3"><strong>Total cartons:</strong> {{ total_cartons }}</p>
+
+    {% if stock_entries %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Package</th>
+              <th>Warehouse</th>
+              <th>Quantity</th>
+              <th>Last updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in stock_entries %}
+              <tr>
+                <td>{{ entry.package }}</td>
+                <td>{{ entry.warehouse.name }}</td>
+                <td>{{ entry.quantity_cartons }}</td>
+                <td>{{ entry.last_updated|date:'Y-m-d H:i' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No stock entries are available for your dealer account.</p>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Dealer Requests</h1>
+  {% if dealer %}
+    <p>Showing pending product requests from dealer: <strong>{{ dealer.name }}</strong></p>
+    {% if dealer_requests %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Package</th>
+              <th>Requested Cartons</th>
+              <th>Note</th>
+              <th>Requested at</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in dealer_requests %}
+              <tr>
+                <td>{{ pr.id }}</td>
+                <td>{{ pr.product_package.product.name }}</td>
+                <td>{{ pr.product_package }}</td>
+                <td>{{ pr.requested_cartons }}</td>
+                <td>{{ pr.note|default:'—' }}</td>
+                <td>{{ pr.created_at|date:'Y-m-d H:i' }}</td>
+                <td>
+                  <form method="post" action="{% url 'sellers:fulfill_request' pr.id %}" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-success">Mark as Delivered</button>
+                  </form>
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'sellers:product_request' pr.product_package.id %}">Request to Dealer</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No pending product requests from your dealer.</p>
+    {% endif %}
+  {% else %}
+    <p>No dealer assigned to your account.</p>
+  {% endif %}
+{% endblock %}
