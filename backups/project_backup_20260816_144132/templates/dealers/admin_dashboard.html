@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Admin Dashboard</h1>
+  <div style="display:flex;gap:12px;margin-bottom:18px;">
+    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
+      <strong>Total Dealers</strong>
+      <div>{{ stats.total_dealers }}</div>
+    </div>
+    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
+      <strong>Total Sellers</strong>
+      <div>{{ stats.total_sellers }}</div>
+    </div>
+    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
+      <strong>Total Shops</strong>
+      <div>{{ stats.total_shops }}</div>
+    </div>
+    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
+      <strong>Total Orders</strong>
+      <div>{{ stats.total_orders }}</div>
+    </div>
+  </div>
+
+  <h2>Top Dealers (by orders)</h2>
+  <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">
+    <thead>
+      <tr><th>Dealer</th><th>Orders</th><th>Shops</th></tr>
+    </thead>
+    <tbody>
+      {% for d in dealers %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td>{{ d.dealer_orders }}</td>
+          <td>{{ d.dealer_shops }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

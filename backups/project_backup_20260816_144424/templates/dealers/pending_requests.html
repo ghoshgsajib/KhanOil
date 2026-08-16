@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Pending Dealer Requests in Your Region</h1>
+  <p>Sales Officer: {{ sales_officer.name }} ({{ sales_officer.area }}/{{ sales_officer.district }}/{{ sales_officer.division }})</p>
+  {% if dealers %}
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="background:#f3f4f6;text-align:left;">
+          <th style="padding:8px;border-bottom:1px solid #eee;">Dealer</th>
+          <th style="padding:8px;border-bottom:1px solid #eee;">Owner</th>
+          <th style="padding:8px;border-bottom:1px solid #eee;">Area</th>
+          <th style="padding:8px;border-bottom:1px solid #eee;">Status</th>
+          <th style="padding:8px;border-bottom:1px solid #eee;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in dealers %}
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid #eee;">{{ d.name }}</td>
+            <td style="padding:8px;border-bottom:1px solid #eee;">{{ d.owner_name }}</td>
+            <td style="padding:8px;border-bottom:1px solid #eee;">{{ d.area }} / {{ d.district }} / {{ d.division }}</td>
+            <td style="padding:8px;border-bottom:1px solid #eee;">{{ d.status|title }}</td>
+            <td style="padding:8px;border-bottom:1px solid #eee;">
+              <form method="post" action="{% url 'dealers:approve_by_seller' d.id %}">{% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-primary">Recommend to Admin</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No pending requests found in your region.</p>
+  {% endif %}
+{% endblock %}

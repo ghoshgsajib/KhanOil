@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Order {{ product.product.name }} — {{ product.size }}</h1>
+  <p>Dealer: {{ dealer.name }}</p>
+  <p>Product price per carton: {{ product.price_per_carton }}</p>
+  <p>Minimum cartons: {{ product.min_cartons }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:16px;">
+      {{ form.shop.label_tag }}<br>
+      {{ form.shop }}
+      {% if form.shop.errors %}<div style="color:red;">{{ form.shop.errors }}</div>{% endif %}
+    </div>
+    <div style="margin-bottom:16px;">
+      {{ form.carton_quantity.label_tag }}<br>
+      {{ form.carton_quantity }}
+      {% if form.carton_quantity.errors %}<div style="color:red;">{{ form.carton_quantity.errors }}</div>{% endif %}
+    </div>
+    <button type="submit" style="padding:10px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;">Place Order</button>
+  </form>
+
+  <div style="margin-top:24px;">
+    <a href="{% url 'sellers:product_list' %}" style="color:#2563eb;">Back to product list</a>
+  </div>
+{% endblock %}

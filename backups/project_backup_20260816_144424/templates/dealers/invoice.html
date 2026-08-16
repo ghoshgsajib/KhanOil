@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Invoice - {{ order.order_number }}</h1>
+        <div>
+            <a href="javascript:window.print()" class="btn btn-primary">Print</a>
+            <a href="{% url 'dealers:orders' %}" class="btn btn-outline-secondary ms-2">Back to Orders</a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 col-md-4">
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h6 class="card-title">Dealer</h6>
+                    <p class="mb-0"><strong>{{ dealer.name }}</strong></p>
+                    <p class="mb-0">{{ dealer.owner_name }}</p>
+                    <p class="mb-0 small text-muted">{{ dealer.address }}</p>
+                    <p class="mb-0">{{ dealer.phone }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h6 class="card-title">Shop / Customer</h6>
+                    <p class="mb-0"><strong>{{ order.shop.name }}</strong></p>
+                    <p class="mb-0">{{ order.shop.owner_name }}</p>
+                    <p class="mb-0 small text-muted">{{ order.shop.address }}</p>
+                    <p class="mb-0">{{ order.shop.phone }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h6 class="card-title">Invoice Info</h6>
+                    <p class="mb-0">Invoice No: {{ order.order_number }}</p>
+                    <p class="mb-0">Date: {{ order.order_date|date:'Y-m-d H:i' }}</p>
+                    <p class="mb-0">Status: {{ order.status }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th class="text-end">Size</th>
+                    <th class="text-end">Cartons</th>
+                    <th class="text-end">Price/Carton</th>
+                    <th class="text-end">Cost/Carton</th>
+                    <th class="text-end">Total Cost</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in items %}
+                {% with it=row.item %}
+                <tr>
+                    <td>{{ it.product_package.product.name }}</td>
+                    <td class="text-end">{{ it.product_package.size }}</td>
+                    <td class="text-end">{{ it.carton_quantity }}</td>
+                    <td class="text-end">৳{{ it.price_per_carton }}</td>
+                    <td class="text-end">৳{{ row.cost_per_carton }}</td>
+                    <td class="text-end">৳{{ row.cost_total|floatformat:2 }}</td>
+                    <td class="text-end">৳{{ it.total_price }}</td>
+                    <td class="text-end">৳{{ row.profit|floatformat:2 }}</td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3">
+        <div class="text-end">
+            <p class="mb-1">Subtotal: ৳{{ subtotal }}</p>
+            <p class="mb-1">Total Cost: ৳{{ total_cost|floatformat:2 }}</p>
+            <p class="mb-1">Tax: ৳{{ tax }}</p>
+            <h5>Grand Total: ৳{{ grand_total }}</h5>
+            <h5 class="mt-2">Estimated Profit: ৳{{ total_profit|floatformat:2 }}</h5>
+        </div>
+    </div>
+</div>
+{% endblock %}

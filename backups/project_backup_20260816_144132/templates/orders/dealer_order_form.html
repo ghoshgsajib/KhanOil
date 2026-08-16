@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h4">Order: {{ product.product.name }} — {{ product.size }}</h1>
+  <p class="text-muted">Create an order for this package via one of your Sales Officers.</p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Package</h5>
+          <p class="mb-1"><strong>Price per carton:</strong> ৳{{ product.price_per_carton }}</p>
+          <p class="mb-1"><strong>Min order:</strong> {{ product.min_cartons }} cartons</p>
+          <p class="mb-1"><strong>Stock (dealer):</strong> {{ dealer.product_requests.count }}</p>
+        </div>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">{{ form.sales_officer.label_tag }}{{ form.sales_officer }}</div>
+        <div class="mb-3">{{ form.shop.label_tag }}{{ form.shop }}</div>
+        <div class="mb-3">{{ form.carton_quantity.label_tag }}{{ form.carton_quantity }}{% if form.carton_quantity.help_text %}<div class="form-text">{{ form.carton_quantity.help_text }}</div>{% endif %}</div>
+        <button class="btn btn-primary">Create Order</button>
+        <a href="{% url 'dealers:product_detail' product.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

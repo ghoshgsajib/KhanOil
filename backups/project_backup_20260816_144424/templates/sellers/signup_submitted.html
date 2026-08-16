@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Seller Signup Submitted</h1>
+  {% if sales_officer.dealer %}
+    <p>Your request has been sent to <strong>{{ sales_officer.dealer.name }}</strong> for approval.</p>
+  {% else %}
+    <p>Your request is pending approval from a dealer in your region.</p>
+  {% endif %}
+  <p>We will notify you once your seller account is activated.</p>
+  {% if token %}
+    <h3>Your API token</h3>
+    <p>Use this token for API requests (keep it secret): <code>{{ token }}</code></p>
+  {% endif %}
+{% endblock %}

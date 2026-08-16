@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Create Shop</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:12px;">
+      <label for="id_name">Shop Name</label><br>
+      <input id="id_name" name="name" required style="width:400px;" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="id_owner_name">Owner Name</label><br>
+      <input id="id_owner_name" name="owner_name" required style="width:400px;" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="id_phone">Phone</label><br>
+      <input id="id_phone" name="phone" style="width:300px;" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="id_address">Address</label><br>
+      <textarea id="id_address" name="address" rows="3" style="width:600px;"></textarea>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:12px;">
+      <div>
+        <label for="id_division">Division</label><br>
+        <input id="id_division" name="division" />
+      </div>
+      <div>
+        <label for="id_district">District</label><br>
+        <input id="id_district" name="district" />
+      </div>
+      <div>
+        <label for="id_area">Area</label><br>
+        <input id="id_area" name="area" />
+      </div>
+    </div>
+
+    <button type="submit" style="padding:10px 16px;background:#10b981;color:#fff;border:none;border-radius:8px;">Create Shop</button>
+  </form>
+
+  <div style="margin-top:18px;">
+    <a href="{% url 'sellers:shops' %}">Back to shops</a>
+  </div>
+{% endblock %}

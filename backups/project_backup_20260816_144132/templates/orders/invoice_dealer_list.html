@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Dealers</h1>
+  <ul>
+    {% for dealer in dealers %}
+      <li><a href="{% url 'orders:invoice_list' %}?dealer={{ dealer.id }}">{{ dealer.name }}</a></li>
+    {% empty %}
+      <li>No dealers found.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

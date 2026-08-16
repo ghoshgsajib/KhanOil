@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Confirm Fulfillment</h1>
+  <div class="card">
+    <div class="card-body">
+      <p>Are you sure you want to mark request <strong>#{{ pr.id }}</strong> as fulfilled?</p>
+      <p><strong>Product:</strong> {{ pr.product_package.product.name }} — {{ pr.product_package }}</p>
+      <p><strong>Requested cartons:</strong> {{ pr.requested_cartons }}</p>
+      <form method="post" action="">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">Yes, Fulfill and Update Dealer Stock</button>
+        <a class="btn btn-outline-secondary" href="{% url 'sellers:dealer_requests' %}">Cancel</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

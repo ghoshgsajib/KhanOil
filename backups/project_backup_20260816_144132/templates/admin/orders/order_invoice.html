@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Invoice for {{ order.order_number }}</h1>
+<table>
+    <tr><th>Dealer</th><td>{{ order.dealer.name }}</td></tr>
+    <tr><th>Shop</th><td>{{ order.shop.name }}</td></tr>
+    <tr><th>Sales Officer</th><td>{{ order.sales_officer.name }}</td></tr>
+    <tr><th>Order Date</th><td>{{ order.order_date }}</td></tr>
+    <tr><th>Total Amount</th><td>{{ order.total_amount }}</td></tr>
+    <tr><th>Amount Paid</th><td>{{ order.amount_paid }}</td></tr>
+    <tr><th>Due Amount</th><td>{{ due_amount }}</td></tr>
+</table>
+<h2>Items</h2>
+<table class="adminlist">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Package</th>
+            <th>Quantity</th>
+            <th>Price/Carton</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.product_package.product.name }}</td>
+            <td>{{ item.product_package.size }}</td>
+            <td>{{ item.carton_quantity }}</td>
+            <td>{{ item.price_per_carton }}</td>
+            <td>{{ item.total_price }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p><a href="{{ pdf_url }}">Download PDF</a></p>
+{% endblock %}

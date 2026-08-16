@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Dealer Signup</h1>
+  <p>Create your dealer account and submit a dealership request for admin review.</p>
+  <form method="post" enctype="multipart/form-data" style="max-width:700px;">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        {{ form.username.label_tag }}<br>
+        {{ form.username }}
+      </div>
+      <div>
+        {{ form.email.label_tag }}<br>
+        {{ form.email }}
+      </div>
+      <div>
+        {{ form.password1.label_tag }}<br>
+        {{ form.password1 }}
+      </div>
+      <div>
+        {{ form.password2.label_tag }}<br>
+        {{ form.password2 }}
+      </div>
+      <div style="grid-column: span 2;">
+        {{ form.name.label_tag }}<br>
+        {{ form.name }}
+      </div>
+      <div style="grid-column: span 2;">
+        {{ form.owner_name.label_tag }}<br>
+        {{ form.owner_name }}
+      </div>
+      <div>
+        {{ form.phone.label_tag }}<br>
+        {{ form.phone }}
+      </div>
+      <div>
+        {{ form.trade_license.label_tag }}<br>
+        {{ form.trade_license }}
+      </div>
+      <div>
+        {{ form.vat_reg.label_tag }}<br>
+        {{ form.vat_reg }}
+      </div>
+      <div>
+        {{ form.division.label_tag }}<br>
+        {{ form.division }}
+      </div>
+      <div>
+        {{ form.district.label_tag }}<br>
+        {{ form.district }}
+      </div>
+      <div>
+        {{ form.area.label_tag }}<br>
+        {{ form.area }}
+      </div>
+      <div style="grid-column: span 2;">
+        {{ form.address.label_tag }}<br>
+        {{ form.address }}
+      </div>
+      <div style="grid-column: span 2;">
+        {{ form.photo.label_tag }}<br>
+        {{ form.photo }}
+      </div>
+    </div>
+    <button type="submit" style="margin-top:18px;">Submit Dealer Request</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,13 @@
+<div class="p-3" data-modal-title="Request Product">
+  <h5 class="mb-2">Request: {{ product.product.name }} — {{ product.size }}</h5>
+  <form id="dealerProductRequestForm" method="post" action="{% url 'dealers:product_request' product.pk %}">
+    {% csrf_token %}
+    <div class="mb-2">{{ form.product_package.label_tag }}{{ form.product_package }}</div>
+    <div class="mb-2">{{ form.requested_cartons.label_tag }}{{ form.requested_cartons }}</div>
+    <div class="mb-2">{{ form.note.label_tag }}{{ form.note }}</div>
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-warning">Send Request</button>
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    </div>
+  </form>
+</div>

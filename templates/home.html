@@ -1,74 +1,719 @@
 {% extends 'base.html' %}
 {% block content %}
-  <section>
-    <h1>KhanOil</h1>
-    <p>Welcome to KhanOil — quality edible oils and products.</p>
-    <p>We supply to dealers and shops across regions. Contact: info@example.com</p>
-    <h3>Chairman's Message</h3>
-    <p>
-      Welcome to KhanOil. Our mission is to provide nutritious, affordable edible oils
-      to communities and businesses. We prioritise quality, sustainability, and strong
-      partnerships with dealers and retailers.
-    </p>
-  </section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standard Vegetable Oil - Quality Edible Oil for Dealers & Shops</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  <section>
-    <h2>Portals</h2>
-    <div style="display:flex;gap:16px;">
-      <div style="padding:12px;border:1px solid #ddd;width:200px;">
-        <h3>General</h3>
-        <p>Company info and products.</p>
-        <a href="/">Home</a>
-      </div>
-      <div style="padding:12px;border:1px solid #ddd;width:220px;">
-        <h3>Dealer Portal</h3>
-        <p>Dealers: request dealership, view invoices and manage orders.</p>
-        {% if user.is_authenticated and user.profile.role == 'dealer' %}
-          <a href="/dealers/dashboard/">Dealer Dashboard</a><br>
-          <a href="/orders/invoices/list/">Dealer Invoices</a><br>
-          <a href="/dealers/request/">Update Your Dealership</a>
-        {% else %}
-          <a href="/dealers/signup/">Sign up (Dealer)</a><br>
-          <a href="/accounts/login/">Login</a><br>
-          <a href="/dealers/request/">Submit Request</a>
-        {% endif %}
-      </div>
-      <div style="padding:12px;border:1px solid #ddd;width:220px;">
-        <h3>Seller Portal</h3>
-        <p>Sales officers: sign up or login to access seller dashboard and invoices.</p>
-        {% if user.is_authenticated and user.profile.role == 'seller' %}
-          <a href="/sellers/dashboard/">Seller Dashboard</a><br>
-          <a href="/orders/invoices/seller/">Seller Invoices</a><br>
-          <a href="/sellers/signup/">Your Profile</a>
-        {% else %}
-          <a href="/sellers/signup/">Sign up (Seller)</a><br>
-          <a href="/accounts/login/">Login</a>
-        {% endif %}
-      </div>
-      {% if user.is_staff %}
-      <div style="padding:12px;border:1px solid #ddd;width:200px;">
-        <h3>Admin</h3>
-        <p>Administration dashboard.</p>
-        <a href="/admin/">Admin</a>
-      </div>
-      {% endif %}
-    </div>
-  </section>
+    :root {
+      --primary-color: #0f6623;
+      --primary-dark: #0a4319;
+      --primary-light: #1b9b57;
+      --primary-lighter: #2fb869;
+      --secondary-color: #f59e0b;
+      --text-dark: #0f172a;
+      --text-light: #6b7280;
+      --bg-light: #f9fafb;
+      --border-color: #e5e7eb;
+    }
 
-  <section>
-    <h2>Portal Access</h2>
-    <p>Dealers and sellers can access product lists and details only after logging in to their portal.</p>
-    <p>If you are a dealer, please <a href="/accounts/login/">log in</a> or <a href="/dealers/signup/">sign up</a> first.</p>
-  </section>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text-dark);
+    }
 
-  <section>
-    <h2>Our Collaborations</h2>
-    <p>We proudly collaborate with regional distributors and retail partners.</p>
-    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;">
-      <img src="https://via.placeholder.com/120x60?text=Partner+1" alt="Partner 1">
-      <img src="https://via.placeholder.com/120x60?text=Partner+2" alt="Partner 2">
-      <img src="https://via.placeholder.com/120x60?text=Partner+3" alt="Partner 3">
-    </div>
-  </section>
-  
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ============ HERO BANNER ============ */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f6623 0%, #1b9b57 50%, #2fb869 100%);
+      color: white;
+      padding: 120px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+    }
+
+    .hero-banner h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: -2px;
+    }
+
+    .hero-banner > p:first-of-type {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      opacity: 0.95;
+    }
+
+    .hero-banner > p:nth-of-type(2) {
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+      opacity: 0.8;
+      margin-bottom: 40px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-btn-primary, .hero-btn-secondary {
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid white;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .hero-btn-primary {
+      background: white;
+      color: var(--primary-color);
+    }
+
+    .hero-btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-btn-secondary {
+      background: transparent;
+      color: white;
+    }
+
+    .hero-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-3px);
+    }
+
+    /* ============ SECTION STYLING ============ */
+    section {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 60px;
+      color: var(--text-dark);
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-color), var(--primary-lighter));
+      margin: 20px auto 0;
+      border-radius: 2px;
+    }
+
+    /* ============ CATEGORY SECTION ============ */
+    .category-section {
+      background: var(--bg-light);
+      margin-bottom: 60px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .category-card {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 2px solid transparent;
+    }
+
+    .category-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(15, 102, 35, 0.15);
+      border-color: var(--primary-lighter);
+    }
+
+    .category-icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 15px;
+    }
+
+    .category-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+    }
+
+    .category-card p {
+      color: var(--text-light);
+      font-size: 0.95rem;
+    }
+
+    /* ============ FEATURED PRODUCTS ============ */
+    .featured-section {
+      margin-bottom: 60px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .product-card-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(15, 102, 35, 0.15);
+    }
+
+    .product-image {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      padding: 40px;
+      text-align: center;
+      font-size: 3.5rem;
+      position: relative;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-lighter));
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .product-info {
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .product-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .product-size {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .product-price {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary-color);
+      margin-top: auto;
+    }
+
+    .product-price small {
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+
+    /* ============ WHY CHOOSE US ============ */
+    .why-section {
+      margin-bottom: 60px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: var(--text-dark);
+    }
+
+    .feature-card p {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ============ CTA SECTION ============ */
+    .cta-section {
+      background: linear-gradient(135deg, #0f6623 0%, #1b9b57 50%, #2fb869 100%);
+      color: white;
+      text-align: center;
+      padding: 80px 20px;
+      border-radius: 12px;
+      margin-bottom: 60px;
+    }
+
+    .cta-section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .cta-section p {
+      font-size: 1.1rem;
+      margin-bottom: 40px;
+      opacity: 0.95;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cta-btn-primary, .cta-btn-secondary {
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid white;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .cta-btn-primary {
+      background: white;
+      color: var(--primary-color);
+    }
+
+    .cta-btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-btn-secondary {
+      background: transparent;
+      color: white;
+    }
+
+    .cta-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-3px);
+    }
+
+    /* ============ CHAIRMAN'S MESSAGE ============ */
+    .chairman-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-bottom: 60px;
+    }
+
+    .chairman-image {
+      text-align: center;
+    }
+
+    .chairman-image img {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 102, 35, 0.15);
+    }
+
+    .chairman-content h2 {
+      font-size: 2rem;
+      margin-bottom: 30px;
+      color: var(--text-dark);
+    }
+
+    .chairman-content h3 {
+      font-size: 1.3rem;
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .chairman-content p {
+      color: var(--text-light);
+      margin-bottom: 20px;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      background: var(--text-dark);
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 60px;
+    }
+
+    /* ============ RESPONSIVE DESIGN ============ */
+    @media (max-width: 768px) {
+      .hero-banner h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-banner > p:first-of-type {
+        font-size: 1.1rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .hero-btn-primary, .hero-btn-secondary {
+        width: 100%;
+      }
+
+      .section-title {
+        font-size: 2rem;
+        margin-bottom: 40px;
+      }
+
+      .category-grid, .product-grid, .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .chairman-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .cta-section {
+        padding: 50px 20px;
+      }
+
+      .cta-section h2 {
+        font-size: 1.8rem;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .cta-btn-primary, .cta-btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- ============ HERO BANNER ============ -->
+    <section class="hero-banner">
+      <h1>Standard Vegetable Oil</h1>
+      <p>Quality Edible Oil & Food Products for Dealers & Shops</p>
+      <p>Trusted by dealers and shops across Bangladesh since 2020</p>
+      <div class="hero-buttons">
+        <a href="/accounts/signup/" class="hero-btn-primary">Get Started</a>
+        <a href="#categories" class="hero-btn-secondary">Explore Products</a>
+      </div>
+    </section>
+
+    <!-- ============ CATEGORY SECTION ============ -->
+    <section class="category-section" id="categories">
+      <div class="container">
+        <h2 class="section-title">Our Products by Category</h2>
+        <div class="category-grid">
+          <div class="category-card">
+            <span class="category-icon">🍶</span>
+            <h3>Edible Oil</h3>
+            <p>Pure vegetable oil for daily cooking needs</p>
+          </div>
+          <div class="category-card">
+            <span class="category-icon">🌾</span>
+            <h3>Rice & Grains</h3>
+            <p>Quality rice and grain products</p>
+          </div>
+          <div class="category-card">
+            <span class="category-icon">🫘</span>
+            <h3>Dals & Lentils</h3>
+            <p>Nutritious lentils and pulses</p>
+          </div>
+          <div class="category-card">
+            <span class="category-icon">✨</span>
+            <h3>Premium Range</h3>
+            <p>Specialty products for retailers</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURED PRODUCTS ============ -->
+    <section class="featured-section">
+      <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="product-grid">
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🍶
+                <span class="product-badge">Best Seller</span>
+              </div>
+              <div class="product-info">
+                <div class="product-name">Krishi Oil 1L</div>
+                <div class="product-size">Standard Vegetable Oil</div>
+                <div class="product-price">
+                  ৳180 
+                  <small>/ piece</small>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🍶
+                <span class="product-badge">Popular</span>
+              </div>
+              <div class="product-info">
+                <div class="product-name">Krishi Oil 1 KG</div>
+                <div class="product-size">Edible Oil Pack</div>
+                <div class="product-price">
+                  ৳160 
+                  <small>/ piece</small>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🍶
+                <span class="product-badge">Top Rated</span>
+              </div>
+              <div class="product-info">
+                <div class="product-name">Krishi Oil 2 KG</div>
+                <div class="product-size">Economy Package</div>
+                <div class="product-price">
+                  ৳310 
+                  <small>/ piece</small>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🌾
+                <span class="product-badge">New</span>
+              </div>
+              <div class="product-info">
+                <div class="product-name">Premium Rice</div>
+                <div class="product-size">Long Grain</div>
+                <div class="product-price">
+                  ৳45 
+                  <small>/ kg</small>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🫘
+                <span class="product-badge">Organic</span>
+              </div>
+              <div class="product-info">
+                <div class="product-name">Moong Dal</div>
+                <div class="product-size">Quality Lentils</div>
+                <div class="product-price">
+                  ৳120 
+                  <small>/ kg</small>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="#categories" style="text-decoration: none; color: inherit;" class="product-card-link">
+            <div class="product-card">
+              <div class="product-image">
+                🫘
+              </div>
+              <div class="product-info">
+                <div class="product-name">Masur Dal</div>
+                <div class="product-size">Red Lentils</div>
+                <div class="product-price">
+                  ৳100 
+                  <small>/ kg</small>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHY CHOOSE US ============ -->
+    <section class="why-section">
+      <div class="container">
+        <h2 class="section-title">Why Choose Standard Vegetable Oil?</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-icon">🏆</span>
+            <h3>Quality Assured</h3>
+            <p>Every product is tested and certified for safety, purity, and freshness. We maintain the highest standards in food processing.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">🚚</span>
+            <h3>Fast & Reliable Delivery</h3>
+            <p>Timely delivery across all regions. Our logistics network ensures your orders reach on time, every time.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">💰</span>
+            <h3>Competitive Pricing</h3>
+            <p>Best wholesale rates for dealers and retailers. Transparent pricing with volume discounts available.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">🤝</span>
+            <h3>Dedicated Support</h3>
+            <p>Our team is always ready to help. From order placement to delivery, we ensure smooth business operations.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">✅</span>
+            <h3>Easy Online Ordering</h3>
+            <p>Simple and secure platform for placing orders. Track your orders in real-time with our dashboard.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h3>Business Analytics</h3>
+            <p>Get insights into your sales, inventory, and payments. Data-driven tools to grow your business.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA SECTION ============ -->
+    <section class="cta-section">
+      <div class="container">
+        <h2>Ready to Start Your Business?</h2>
+        <p>Join hundreds of dealers and shops already selling Standard Vegetable Oil</p>
+        <div class="cta-buttons">
+          <a href="/accounts/signup/" class="cta-btn-primary">Sign Up Now</a>
+          <a href="#categories" class="cta-btn-secondary">Explore Products</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAIRMAN'S MESSAGE ============ -->
+    <section class="chairman-section">
+      <div class="container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;">
+        <div class="chairman-image">
+          <img src="https://via.placeholder.com/400x500?text=Chairman" alt="Chairman">
+        </div>
+        <div class="chairman-content">
+          <h2>Chairman's Message</h2>
+          <h3>Ariful Islam Khan</h3>
+          <p><strong>Dear partners and valued customers,</strong></p>
+          <p>Welcome to Standard Vegetable Oil. We are committed to providing safe, nutritious, and affordable edible oils to families, shops, and dealers across the region.</p>
+          <p>Quality, trust, and long-term partnership remain the foundation of our business. Our vision is to empower small businesses and ensure every household has access to premium quality products.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Standard Vegetable Oil. All rights reserved.
+  </footer>
+</body>
+</html>
 {% endblock %}
