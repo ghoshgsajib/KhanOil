@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Seller profile</span>
+      <h1 class="page-title mb-1">Edit Profile</h1>
+      <p class="text-muted mb-0">Update your personal information and upload a profile image.</p>
+    </div>
+    <a href="{% url 'sellers:profile' %}" class="btn btn-outline-primary rounded-pill px-4">← Back to Profile</a>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Update</span>
+        <h3 class="mb-0">Seller Account</h3>
+      </div>
+    </div>
+    <div class="panel-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full name</label>
+            <input type="text" name="name" class="form-control" value="{{ sales_officer.name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ sales_officer.email }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="tel" name="phone" class="form-control" value="{{ sales_officer.phone }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Employee ID</label>
+            <input type="text" class="form-control" value="{{ sales_officer.employee_id }}" disabled>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Division</label>
+            <select name="division" class="form-select">
+              <option value="">Select division</option>
+              {% for division in divisions %}
+                <option value="{{ division.id }}" {% if sales_officer.division_id == division.id %}selected{% endif %}>{{ division.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">District</label>
+            <select name="district" class="form-select">
+              <option value="">Select district</option>
+              {% for district in districts %}
+                <option value="{{ district.id }}" {% if sales_officer.district_id == district.id %}selected{% endif %}>{{ district.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Area</label>
+            <select name="area" class="form-select">
+              <option value="">Select area</option>
+              {% for area in areas %}
+                <option value="{{ area.id }}" {% if sales_officer.area_id == area.id %}selected{% endif %}>{{ area.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" rows="4" required>{{ sales_officer.address }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Profile Image</label>
+            <input type="file" name="photo" class="form-control" accept="image/*">
+            {% if sales_officer.photo %}
+              <div class="mt-3">
+                <img src="{{ sales_officer.photo.url }}" alt="Current profile photo" class="rounded-circle border" style="width: 90px; height: 90px; object-fit: cover;">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Save Profile</button>
+          <a href="{% url 'sellers:profile' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

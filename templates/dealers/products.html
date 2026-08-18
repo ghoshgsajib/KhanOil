@@ -2,8 +2,20 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h1 class="h4">Products</h1>
-    <p class="mb-3">All active products and packages (stock and cost shown for your dealership).</p>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="h4 mb-1">Products</h1>
+            <p class="mb-0 text-muted">Dealer view: only Dealer Price is shown.</p>
+        </div>
+    </div>
+
+    <div class="mb-4 d-flex flex-wrap gap-2">
+        {% for tab in category_tabs %}
+            <a href="?category={{ tab.slug }}" class="btn btn-sm {% if selected_category == tab.slug %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                {{ tab.label }}
+            </a>
+        {% endfor %}
+    </div>
 
     {% if pending_seller_requests %}
       <div class="mb-3">
@@ -25,6 +37,10 @@
       </div>
     {% endif %}
 
+    {% if not product_data %}
+      <div class="alert alert-info">No products found in this category.</div>
+    {% endif %}
+
     {% for entry in product_data %}
         <div class="card mb-3 shadow-sm">
             <div class="card-body">
@@ -32,41 +48,15 @@
                     {% if entry.product.image %}
                         <div class="position-relative" style="width:84px;height:84px;">
                           <img src="{{ entry.product.image.url }}" alt="{{ entry.product.name }}" style="width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid #ddd;" />
-                          {% if entry.packages %}
-                            <a href="{% url 'dealers:product_request' entry.packages.0.package.pk %}" class="btn btn-sm btn-warning position-absolute ajax-modal" style="top:6px;right:6px;z-index:10;" title="Order from Admin">
-                              <i class="bi bi-cart-plus"></i>
-                            </a>
-                          {% endif %}
                         </div>
                     {% else %}
-                        <div style="width:84px;height:84px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #ddd;" class="position-relative">No Image
-                          {% if entry.packages %}
-                            <a href="{% url 'dealers:product_request' entry.packages.0.package.pk %}" class="btn btn-sm btn-warning position-absolute ajax-modal" style="top:6px;right:6px;z-index:10;" title="Order from Admin">
-                              <i class="bi bi-cart-plus"></i>
-                            </a>
-                          {% endif %}
-                        </div>
+                        <div style="width:84px;height:84px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #ddd;" class="position-relative">No Image</div>
                     {% endif %}
                     <div class="flex-grow-1">
                         <div class="d-flex align-items-start justify-content-between">
                           <div>
                             <h5 class="mb-1">{{ entry.product.name }}</h5>
-                            <p class="mb-2 text-muted">{{ entry.product.description|default:'No description' }}</p>
-                          </div>
-
-                          <div class="ms-3">
-                            {# Removed compact 3-dot menu — show inline action buttons instead #}
-                            {% if entry.packages %}
-                              <div class="d-flex flex-column align-items-end gap-2">
-                                <!-- Show buttons for the first package as a quick entry point -->
-                                <a href="{% url 'dealers:product_order_from_dealer' entry.packages.0.package.pk %}" class="btn btn-sm btn-outline-primary ajax-modal" title="Create an order via your sales officer">Order via Seller</a>
-                                <a href="{% url 'dealers:receive_from_seller' entry.packages.0.package.pk %}" class="btn btn-sm btn-outline-success ajax-modal" title="Record stock received from a sales officer">Receive from Seller</a>
-                                <a href="{% url 'dealers:product_request' entry.packages.0.package.pk %}" class="btn btn-sm btn-warning ajax-modal" title="Request this product/package from Admin">Request Stock Update (Admin)</a>
-                              </div>
-                            {% endif %}
-                            {% if user.is_staff %}
-                              <div class="mt-2 text-end"><a class="btn btn-sm btn-outline-secondary" href="/admin/stock/stockentry/">Manage Stock (Admin)</a></div>
-                            {% endif %}
+                            <p class="mb-2 text-muted">{{ entry.product.category.icon|default:'📦' }} {{ entry.product.category.name|default:'Others' }} • {{ entry.product.description|default:'No description' }}</p>
                           </div>
                         </div>
                     </div>
@@ -77,23 +67,31 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Package</th>
-                                <th class="text-end">Price (per carton)</th>
-                                <th class="text-end">Cost (per carton)</th>
-                                <th class="text-end">Stock (cartons)</th>
+                                <th class="text-end">Your Price</th>
+                                <th class="text-end">Cost</th>
+                                <th class="text-end">Available Stock</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for pkg in entry.packages %}
                                 <tr>
-                                    <td>{{ pkg.package.size }} ({{ pkg.package.bottles_per_carton }} bottles)</td>
-                                    <td class="text-end">৳{{ pkg.price }}</td>
+                                    <td>
+                                        <div>{{ pkg.package.size }} ({{ pkg.package.bottles_per_carton }} bottles)</div>
+                                        <div class="d-flex flex-wrap gap-1 mt-2">
+                                            <span class="badge rounded-pill bg-success-subtle text-success-emphasis">In: {{ pkg.stock_in }}</span>
+                                            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Out: {{ pkg.stock_out }}</span>
+                                            <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Pending: {{ pkg.pending_stock }}</span>
+                                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Current: {{ pkg.current_stock }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-semibold">৳{{ pkg.price }}</td>
                                     <td class="text-end">{% if pkg.cost|floatformat:2 and pkg.cost|floatformat:2 != '0.00' %}৳{{ pkg.cost }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
                                     <td class="text-end">{{ pkg.stock_qty }}</td>
-                                        <td class="text-end">
-                                            <a href="{% url 'dealers:product_request' pkg.package.pk %}" class="btn btn-sm btn-warning ajax-modal">Order from Admin</a>
-                                        </td>
-                                    </tr>
+                                    <td class="text-end">
+                                        <a href="{% url 'dealers:product_request' pkg.package.pk %}" class="btn btn-sm btn-warning ajax-modal">Request Stock</a>
+                                    </td>
+                                </tr>
                             {% endfor %}
                         </tbody>
                     </table>

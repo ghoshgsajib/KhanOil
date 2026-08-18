@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">People overview</span>
+      <h2 class="page-title mb-1">{{ section_title }}</h2>
+      <p class="text-muted mb-0">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-people"></i></div>
+        <div>
+          <div class="metric-label">Total Users</div>
+          <div class="metric-value">{{ total_users }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-person-badge-fill"></i></div>
+        <div>
+          <div class="metric-label">Admins</div>
+          <div class="metric-value">{{ admin_count }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-truck"></i></div>
+        <div>
+          <div class="metric-label">Dealers</div>
+          <div class="metric-value">{{ dealer_count }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-shop"></i></div>
+        <div>
+          <div class="metric-label">Sellers</div>
+          <div class="metric-value">{{ seller_count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Accounts</span>
+        <h3 class="mb-0">Users</h3>
+      </div>
+    </div>
+    <div class="panel-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Username</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in user_rows %}
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.get_full_name|default:user.username }}</td>
+              <td>{{ user.email|default:'—' }}</td>
+              <td>
+                {% if user.profile %}
+                  <span class="badge text-bg-primary">{{ user.profile.role|title }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Unknown</span>
+                {% endif %}
+              </td>
+              <td>{{ user.date_joined|date:'d M, Y' }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No users found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

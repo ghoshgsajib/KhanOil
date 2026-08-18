@@ -1,11 +1,48 @@
 {% extends 'base.html' %}
+
 {% block content %}
-  <h1>Dealers</h1>
-  <ul>
-    {% for dealer in dealers %}
-      <li><a href="{% url 'orders:invoice_list' %}?dealer={{ dealer.id }}">{{ dealer.name }}</a></li>
-    {% empty %}
-      <li>No dealers found.</li>
-    {% endfor %}
-  </ul>
+<div class="section-stack">
+  <section class="hero-card">
+    <span class="hero-chip"><i class="bi bi-building"></i> Dealer billing</span>
+    <h1 class="display-6 fw-bold mt-3 mb-2">Dealer Invoice Directory</h1>
+    <p class="text-white-50 mb-0">
+      Select a dealer to open that dealer’s invoice list and review payment balances.
+    </p>
+  </section>
+
+  <section class="surface-card p-4 p-lg-5">
+    <div class="dashboard-header mb-4">
+      <div>
+        <span class="eyebrow">Directory</span>
+        <h2 class="h3 fw-bold mb-1">Available Dealers</h2>
+        <p class="text-muted mb-0">Click a card to go to filtered dealer invoices.</p>
+      </div>
+    </div>
+
+    {% if dealers %}
+      <div class="row g-4">
+        {% for dealer in dealers %}
+          <div class="col-md-6 col-xl-4">
+            <a href="{% url 'orders:invoice_list' %}?dealer={{ dealer.id }}" class="text-decoration-none text-reset">
+              <div class="surface-card-soft p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                  <span class="icon-badge" style="width:52px;height:52px;"><i class="bi bi-building"></i></span>
+                  <span class="info-pill"><i class="bi bi-arrow-right"></i>Open</span>
+                </div>
+                <h3 class="h5 fw-bold mb-1">{{ dealer.name }}</h3>
+                <p class="text-muted mb-0">Open invoice records filtered for this dealer.</p>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-building"></i>
+        <div class="fw-semibold mb-1">No dealers found</div>
+        <div>Dealer accounts will appear here after signup and approval.</div>
+      </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block nav_extras %}
+  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_products' %}"><i class="bi bi-box-seam"></i>Products</a></li>
+  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a></li>
+  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_product_requests' %}"><i class="bi bi-inbox"></i>Requests</a></li>
+  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_payments' %}"><i class="bi bi-wallet2"></i>Payments</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Operations dashboard</span>
+      <h1 class="page-title mb-1">{{ section_title }}</h1>
+      <p class="text-muted mb-0">{{ subtitle }}</p>
+    </div>
+    <a href="{% url 'inventory:invoice_list' %}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+      <i class="bi bi-receipt me-2"></i>Invoice List
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="metric-card metric-primary h-100">
+        <div class="metric-icon"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="metric-label">Submitted Payments</div>
+          <div class="metric-value">{{ submitted_count }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card metric-warning h-100">
+        <div class="metric-icon"><i class="bi bi-wallet2"></i></div>
+        <div>
+          <div class="metric-label">Pending Amount</div>
+          <div class="metric-value">৳{{ total_pending_amount|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card metric-danger h-100">
+        <div class="metric-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+          <div class="metric-label">Active Pending Invoices</div>
+          <div class="metric-value">{{ all_pending_invoices|length }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Workflow</span>
+        <h3 class="mb-0">Pending Payments</h3>
+      </div>
+    </div>
+    <div class="panel-body p-0">
+      {% if pending_invoices %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Invoice</th>
+                <th>Dealer</th>
+                <th>Product</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Due</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for invoice in pending_invoices %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ invoice.invoice_number }}</div>
+                    <small class="text-muted">{{ invoice.issue_date|date:'d M, Y' }}</small>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ invoice.dealer.name }}</div>
+                    <small class="text-muted">{{ invoice.dealer.phone }}</small>
+                  </td>
+                  <td>{{ invoice.product.name }}</td>
+                  <td>৳{{ invoice.total_amount|floatformat:2 }}</td>
+                  <td>৳{{ invoice.amount_paid|floatformat:2 }}</td>
+                  <td>৳{{ invoice.balance_due|floatformat:2 }}</td>
+                  <td>{{ invoice.payment_method|default:'—' }}</td>
+                  <td>{{ invoice.payment_reference|default:'—' }}</td>
+                  <td>
+                    {% if invoice.payment_status == 'partial' %}
+                      <span class="badge text-bg-warning">Partial</span>
+                    {% else %}
+                      <span class="badge text-bg-danger">Due</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                      <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                      <form method="post" action="{% url 'inventory:approve_payment' invoice.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-5 text-center text-muted">
+          <i class="bi bi-wallet2 display-4 d-block mb-3"></i>
+          No submitted dealer payments need approval right now.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

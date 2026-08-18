@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Account settings</span>
+      <h2 class="page-title mb-1">{{ section_title }}</h2>
+      <p class="text-muted mb-0">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel-card h-100">
+        <div class="panel-header panel-header-light">
+          <div>
+            <span class="small text-uppercase text-muted">Overview</span>
+            <h3 class="mb-0">Profile</h3>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width:72px;height:72px;font-size:1.8rem;">
+              {{ admin_name|slice:':1'|upper }}
+            </div>
+            <div>
+              <h4 class="mb-1">{{ admin_name }}</h4>
+              <div class="text-muted">{{ role|title }} profile</div>
+            </div>
+          </div>
+
+          <div class="mb-2"><strong>Username:</strong> {{ user.username }}</div>
+          <div class="mb-2"><strong>Email:</strong> {{ user.email|default:'Not set' }}</div>
+          <div class="mb-2"><strong>Role:</strong> {{ role|title }}</div>
+          <div class="mb-2"><strong>Last login:</strong> {{ last_login|date:'d M, Y H:i'|default:'Never' }}</div>
+          <div class="mb-2"><strong>Account status:</strong> <span class="badge text-bg-success">Active</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="panel-header panel-header-light">
+          <div>
+            <span class="small text-uppercase text-muted">Activity</span>
+            <h3 class="mb-0">Recent Orders</h3>
+          </div>
+        </div>
+        <div class="panel-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Order</th>
+                  <th>Dealer</th>
+                  <th>Sales Officer</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                  <td>{{ order.order_number }}</td>
+                  <td>{{ order.dealer.name }}</td>
+                  <td>{{ order.sales_officer.name }}</td>
+                  <td><span class="badge text-bg-info">{{ order.status|title }}</span></td>
+                  <td>৳{{ order.total_amount|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">No recent orders yet.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

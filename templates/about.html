@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="dashboard-header mb-4">
+          <div>
+            <span class="eyebrow">About</span>
+            <h1 class="page-title mb-2">About {{ company.company_name|default:'Standard Vegetable Oil' }}</h1>
+            <p class="text-muted mb-0">
+              {{ company.business_type|default:'Edible Vegetable Oil' }} company serving dealers and sellers through a clear distribution workflow.
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="panel-card h-100">
+              <div class="panel-body text-center">
+                <img src="{{ company.chairman_image.url }}" alt="{{ company.chairman_name|default:company.company_name }}" class="img-fluid rounded-4 mb-3" style="max-height:360px; object-fit:cover;">
+                <h3 class="h5 mb-1">{{ company.chairman_name|default:'Chairman Sir' }}</h3>
+                <p class="text-muted mb-0">{{ company.location|default:'Bhatiari, Chattogram, Bangladesh' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="panel-card mb-4">
+              <div class="panel-header panel-header-light">
+                <h3 class="mb-0">Company Details</h3>
+              </div>
+              <div class="panel-body">
+                <div class="row g-3">
+                  <div class="col-md-6"><strong>Name:</strong> {{ company.company_name|default:'Standard Vegetable Oil' }}</div>
+                  <div class="col-md-6"><strong>Location:</strong> {{ company.location|default:'Bhatiari, Chattogram, Bangladesh' }}</div>
+                  <div class="col-md-6"><strong>Business Type:</strong> {{ company.business_type|default:'Edible Vegetable Oil' }}</div>
+                  <div class="col-md-6"><strong>Products:</strong> {{ company.products|default:'Soybean Oil, Super Palm Olein' }}</div>
+                  <div class="col-md-6"><strong>Email:</strong> {{ company.email|default:'standardvegetableoil@gmail.com' }}</div>
+                  <div class="col-md-6"><strong>Website:</strong> {{ company.website|default:'standardvegetableoil.com' }}</div>
+                  <div class="col-md-6"><strong>Hotline:</strong> {{ company.hotline|default:'+88 01866-241225' }}</div>
+                  <div class="col-md-6"><strong>Price List Date:</strong> {{ company.price_list_date|date:'d F Y' }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header panel-header-primary">
+                <h3 class="mb-0">Our mission</h3>
+              </div>
+              <div class="panel-body">
+                <p class="mb-0">
+                  {{ company.chairman_message|default:'We help fuel local commerce with transparent pricing, faster ordering, and stronger coordination between dealers and sellers across regions.' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

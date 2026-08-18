@@ -1,17 +1,95 @@
 {% extends 'base.html' %}
+
+{% block title %}Sign Up - Standard Vegetable Oil{% endblock %}
+
 {% block content %}
-  <h1>Sign up</h1>
-  <p>Choose the correct signup route for your role.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;">
-    <div style="padding:18px;border:1px solid #ddd;border-radius:12px;">
-      <h2>Dealer</h2>
-      <p>Register as a dealer and access dealer products, orders, and shop reports.</p>
-      <a href="/dealers/signup/" style="display:inline-block;margin-top:12px;padding:10px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;">Dealer Signup</a>
-    </div>
-    <div style="padding:18px;border:1px solid #ddd;border-radius:12px;">
-      <h2>Seller</h2>
-      <p>Register as a seller to create shops, browse products, and place orders.</p>
-      <a href="/sellers/signup/" style="display:inline-block;margin-top:12px;padding:10px 16px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;">Seller Signup</a>
-    </div>
+<div class="row g-4 align-items-stretch">
+  <div class="col-lg-5">
+    <section class="hero-card h-100">
+      <span class="hero-chip"><i class="bi bi-person-plus"></i> Role based account</span>
+      <h1 class="display-6 fw-bold mt-3 mb-3">Choose the right signup path</h1>
+      <p class="text-white-50 mb-4">
+        Dealers manage wholesale stock and seller approvals. Sellers create shops, place orders, and handle invoice payments.
+      </p>
+      <div class="section-stack">
+        <div class="action-tile">
+          <i class="bi bi-check2-circle"></i>
+          <div>
+            <div class="fw-semibold">Clear onboarding</div>
+            <div class="small text-muted">Simple forms with the right fields for each role.</div>
+          </div>
+        </div>
+        <div class="action-tile">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <div class="fw-semibold">Approval-ready flow</div>
+            <div class="small text-muted">Dealer signup supports review and approval before activation.</div>
+          </div>
+        </div>
+        <div class="action-tile">
+          <i class="bi bi-speedometer2"></i>
+          <div>
+            <div class="fw-semibold">Dedicated dashboards</div>
+            <div class="small text-muted">Each user lands on role-specific screens after login.</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <div class="col-lg-7">
+    <section class="surface-card p-4 p-lg-5 h-100">
+      <div class="text-center mb-4">
+        <span class="icon-badge mb-3"><i class="bi bi-card-checklist"></i></span>
+        <h2 class="h1 fw-bold mb-2">Select your role</h2>
+        <p class="text-muted mb-0">Pick the account type that matches your work in the system.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="surface-card-soft p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="icon-badge" style="width:52px;height:52px;"><i class="bi bi-building"></i></span>
+              <span class="info-pill"><i class="bi bi-box-seam"></i>Wholesale</span>
+            </div>
+            <h3 class="h4 fw-bold">Dealer Signup</h3>
+            <p class="text-muted mb-4">For business owners who receive stock from admin and manage seller operations.</p>
+            <ul class="text-muted ps-3 mb-4">
+              <li>Dealer dashboard access</li>
+              <li>Seller approval and order review</li>
+              <li>Invoice and payment tracking</li>
+            </ul>
+            <a href="{% url 'dealers:signup' %}" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-arrow-right-circle me-2"></i>Continue as Dealer
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="surface-card-soft p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="icon-badge" style="width:52px;height:52px;background:linear-gradient(135deg,#10b981,#059669);"><i class="bi bi-shop"></i></span>
+              <span class="info-pill" style="background:rgba(16,185,129,0.12);color:#047857;"><i class="bi bi-cart-check"></i>Retail</span>
+            </div>
+            <h3 class="h4 fw-bold">Seller Signup</h3>
+            <p class="text-muted mb-4">For shop sales users who create shops, place orders, and pay dealer invoices.</p>
+            <ul class="text-muted ps-3 mb-4">
+              <li>Create and manage shops</li>
+              <li>Browse products and place orders</li>
+              <li>Track invoices and submit payments</li>
+            </ul>
+            <a href="{% url 'sellers:signup' %}" class="btn btn-success rounded-pill px-4">
+              <i class="bi bi-arrow-right-circle me-2"></i>Continue as Seller
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4 text-muted">
+        Already have an account?
+        <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Log in here</a>
+      </div>
+    </section>
+  </div>
+</div>
 {% endblock %}

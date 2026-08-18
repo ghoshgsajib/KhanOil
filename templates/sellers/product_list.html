@@ -1,34 +1,50 @@
 {% extends 'base.html' %}
 {% block content %}
-  <a href="{% url 'sellers:dashboard' %}" style="display:inline-block;padding:8px 12px;margin-bottom:12px;background:#e5e7eb;border-radius:8px;text-decoration:none;color:#111;">← Back to Dashboard</a>
-  <h1>Seller Product Catalogue</h1>
-  <p>Available products for sellers.</p>
-  {% if products %}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
-      {% for item in products %}
-        <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;">
-          <div style="height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
-            {% if item.product.image %}
-              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="max-height:180px;max-width:100%;object-fit:contain;" />
-            {% else %}
-              <div style="color:#6b7280;font-size:14px;">No image available</div>
-            {% endif %}
-          </div>
-          <div style="padding:16px;">
-            <h2 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }}</h2>
-            <p style="margin:0 0 6px;"><strong>Size:</strong> {{ item.size }}</p>
-            <p style="margin:0 0 6px;"><strong>Price:</strong> {{ item.price_per_carton }}</p>
-            <p style="margin:0 0 6px;"><strong>Cartons:</strong> {{ item.bottles_per_carton }}</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;">Order Now</a>
-              <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;">View details</a>
-              <a href="{% url 'sellers:product_request' item.pk %}" style="display:inline-block;padding:8px 12px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;">Request to Dealer</a>
-            </div>
-          </div>
-        </div>
+  <div class="container app-container">
+    <div class="dashboard-header mb-4">
+      <div>
+        <span class="eyebrow">Seller catalog</span>
+        <h1 class="page-title mb-1">Seller Product Catalogue</h1>
+        <p class="text-muted mb-0">Seller view of the same admin-added product list shown to dealers, with seller pricing and category tabs.</p>
+      </div>
+      <a href="{% url 'sellers:dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4">Back to Dashboard</a>
+    </div>
+
+    <div class="mb-4 d-flex flex-wrap gap-2">
+      {% for tab in category_tabs %}
+        <a href="?category={{ tab.slug }}" class="btn btn-sm rounded-pill {% if selected_category == tab.slug %}btn-success{% else %}btn-outline-success{% endif %}">
+          {{ tab.label }}
+        </a>
       {% endfor %}
     </div>
-  {% else %}
-    <p>No active products available.</p>
-  {% endif %}
+
+    {% if products %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+        {% for item in products %}
+          <div style="border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 24px rgba(15,23,42,0.06);">
+            <div style="height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="max-height:180px;max-width:100%;object-fit:contain;" />
+              {% else %}
+                <div style="color:#6b7280;font-size:14px;">No image available</div>
+              {% endif %}
+            </div>
+            <div style="padding:16px;">
+              <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08rem;color:#64748b;margin-bottom:8px;">{{ item.category_icon }} {{ item.product.category.name|default:'Others' }}</div>
+              <h2 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }}</h2>
+              <p style="margin:0 0 6px;"><strong>Size:</strong> {{ item.size }}</p>
+              <p style="margin:0 0 6px;"><strong>{{ item.price_label }}:</strong> ৳{{ item.display_price|default:'0' }}</p>
+              <p style="margin:0 0 6px;"><strong>Stock:</strong> {{ item.product.admin_stock|default:'0' }}</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#16a34a;color:#fff;border-radius:999px;text-decoration:none;">Order Now</a>
+                <a href="{% url 'sellers:product_request' item.pk %}" style="display:inline-block;padding:8px 12px;background:#f59e0b;color:#fff;border-radius:999px;text-decoration:none;">Request to Dealer</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info border-0 shadow-sm rounded-4">No active products available in this category.</div>
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,0 +1,399 @@
+"""
+Invoice Views - Display and manage invoices
+"""
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.views.decorators.http import require_http_methods
+from django.http import JsonResponse, HttpResponse
+from django.db.models import Q, Sum
+from decimal import Decimal
+import json
+
+from .models import Invoice, DealerStockRequest, SellerOrder
+from .invoice_service import InvoiceGenerator
+from dealers.models import Dealer
+from sales_officers.models import SalesOfficer
+from accounts.models import CompanyProfile
+
+
+def _is_admin_user(user):
+    if not user or not user.is_active:
+        return False
+    return bool(user.is_superuser or user.is_staff or getattr(getattr(user, 'profile', None), 'role', None) == 'admin')
+
+
+def _company_context():
+    profile = CompanyProfile.get_active()
+    return {
+        'company_name': profile.company_name if profile else 'Marketplace BD',
+        'company_address': profile.location if profile else 'Dhaka, Bangladesh',
+        'company_phone': profile.hotline if profile else '+880 17 XXXX XXXX',
+        'company_email': profile.email if profile else 'info@marketplace.com',
+        'company_website': profile.website if profile else '',
+    }
+
+
+@login_required
+@require_http_methods(["GET"])
+def invoice_list(request):
+    """List invoices for logged-in user (admin, dealer, or seller)."""
+    user = request.user
+
+    if _is_admin_user(user):
+        invoices = Invoice.objects.select_related('product', 'dealer', 'seller').order_by('-issue_date', '-id')
+        total_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        paid_amount = invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        due_amount = total_amount - paid_amount
+        context = {
+            'invoices': invoices,
+            'user_type': 'admin',
+            'entity_name': 'Admin',
+            'total_amount': total_amount,
+            'paid_amount': paid_amount,
+            'due_amount': due_amount,
+        }
+        return render(request, 'inventory/invoice_list.html', context)
+
+    try:
+        dealer = Dealer.objects.get(user=user)
+        invoices = Invoice.objects.filter(dealer=dealer).select_related('product', 'seller')
+        total_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        paid_amount = invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        due_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        due_amount = total_amount - paid_amount
+        context = {
+            'invoices': invoices,
+            'user_type': 'dealer',
+            'entity_name': dealer.name,
+            'total_amount': total_amount,
+            'paid_amount': paid_amount,
+            'due_amount': due_amount,
+        }
+        return render(request, 'inventory/invoice_list.html', context)
+    except Dealer.DoesNotExist:
+        pass
+
+    try:
+        seller = SalesOfficer.objects.get(user=user)
+        invoices = Invoice.objects.filter(seller=seller).select_related('product', 'dealer')
+        total_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        paid_amount = invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        due_amount = total_amount - paid_amount
+        context = {
+            'invoices': invoices,
+            'user_type': 'seller',
+            'entity_name': seller.name,
+            'total_amount': total_amount,
+            'paid_amount': paid_amount,
+            'due_amount': due_amount,
+        }
+        return render(request, 'inventory/invoice_list.html', context)
+    except SalesOfficer.DoesNotExist:
+        pass
+
+    messages.error(request, "You are not a dealer or seller")
+    return redirect('home')
+
+
+@login_required
+@require_http_methods(["GET"])
+def invoice_detail(request, invoice_id):
+    """Display full invoice details"""
+    invoice = get_object_or_404(Invoice, id=invoice_id)
+    
+    user = request.user
+    if not _is_admin_user(user):
+        try:
+            dealer = Dealer.objects.get(user=user)
+            if invoice.dealer != dealer:
+                messages.error(request, "You don't have permission to view this invoice")
+                return redirect('inventory:invoice_list')
+        except Dealer.DoesNotExist:
+            try:
+                seller = SalesOfficer.objects.get(user=user)
+                if invoice.seller != seller:
+                    messages.error(request, "You don't have permission to view this invoice")
+                    return redirect('inventory:invoice_list')
+            except SalesOfficer.DoesNotExist:
+                messages.error(request, "You don't have permission to view this invoice")
+                return redirect('home')
+    
+    context = {'invoice': invoice}
+    context.update(_company_context())
+    
+    return render(request, 'inventory/invoice_detail.html', context)
+
+
+@login_required
+@require_http_methods(["GET"])
+def invoice_print(request, invoice_id):
+    """Print-friendly invoice view"""
+    invoice = get_object_or_404(Invoice, id=invoice_id)
+
+    user = request.user
+    if not _is_admin_user(user):
+        try:
+            dealer = Dealer.objects.get(user=user)
+            if invoice.dealer != dealer:
+                return HttpResponse("Unauthorized", status=403)
+        except Dealer.DoesNotExist:
+            try:
+                seller = SalesOfficer.objects.get(user=user)
+                if invoice.seller != seller:
+                    return HttpResponse("Unauthorized", status=403)
+            except SalesOfficer.DoesNotExist:
+                return HttpResponse("Unauthorized", status=403)
+
+    context = {'invoice': invoice, 'print_mode': True}
+    context.update(_company_context())
+
+    return render(request, 'inventory/invoice_print.html', context)
+
+
+@login_required
+@require_http_methods(["GET"])
+def invoice_pdf(request, invoice_id):
+    """Download/preview invoice as a printable HTML document."""
+    invoice = get_object_or_404(Invoice, id=invoice_id)
+
+    user = request.user
+    if not _is_admin_user(user):
+        try:
+            dealer = Dealer.objects.get(user=user)
+            if invoice.dealer != dealer:
+                return HttpResponse("Unauthorized", status=403)
+        except Dealer.DoesNotExist:
+            try:
+                seller = SalesOfficer.objects.get(user=user)
+                if invoice.seller != seller:
+                    return HttpResponse("Unauthorized", status=403)
+            except SalesOfficer.DoesNotExist:
+                return HttpResponse("Unauthorized", status=403)
+
+    context = {'invoice': invoice, 'print_mode': True}
+    context.update(_company_context())
+    response = render(request, 'inventory/invoice_print.html', context)
+    response['Content-Disposition'] = f'inline; filename="invoice_{invoice.invoice_number}.html"'
+    return response
+
+
+@login_required
+@require_http_methods(["GET"])
+def dealer_unpaid_invoices(request):
+    """Show unpaid invoices for dealer"""
+    try:
+        dealer = Dealer.objects.get(user=request.user)
+    except Dealer.DoesNotExist:
+        messages.error(request, "You are not a dealer")
+        return redirect('home')
+    
+    unpaid_invoices = Invoice.objects.filter(
+        dealer=dealer,
+        payment_status__in=['unpaid', 'partial']
+    ).select_related('product')
+    
+    # Summary statistics
+    total_unpaid = unpaid_invoices.aggregate(Sum('balance_due'))['balance_due__sum'] or Decimal('0')
+    overdue_invoices = [inv for inv in unpaid_invoices if inv.is_overdue]
+    
+    context = {
+        'invoices': unpaid_invoices,
+        'total_unpaid': total_unpaid,
+        'overdue_count': len(overdue_invoices),
+        'overdue_invoices': overdue_invoices,
+    }
+    
+    return render(request, 'inventory/unpaid_invoices.html', context)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def submit_payment(request, invoice_id):
+    """Seller or dealer submits a payment against an invoice."""
+    user = request.user
+
+    invoice = get_object_or_404(Invoice, id=invoice_id)
+    dealer = getattr(user, 'dealer', None)
+    seller = getattr(user, 'salesofficer', None)
+
+    if dealer and invoice.dealer_id == dealer.id:
+        pass
+    elif seller and invoice.seller_id == seller.id:
+        pass
+    else:
+        messages.error(request, 'You are not authorized to submit payment for this invoice.')
+        return redirect('inventory:invoice_list')
+
+    if invoice.payment_status == 'paid':
+        messages.warning(request, 'This invoice is already fully paid.')
+        return redirect('inventory:invoice_detail', invoice_id=invoice.id)
+
+    if request.method == 'POST':
+        amount_raw = request.POST.get('amount', '0')
+        try:
+            amount = Decimal(str(amount_raw))
+        except Exception:
+            amount = Decimal('0')
+
+        payment_method = request.POST.get('payment_method', '')
+        reference = request.POST.get('reference', '').strip()
+        notes = request.POST.get('notes', '').strip()
+
+        if amount <= 0:
+            messages.error(request, 'Payment amount must be greater than zero.')
+            return render(request, 'inventory/submit_payment.html', {'invoice': invoice, 'payment_methods': Invoice.PAYMENT_METHOD_CHOICES})
+
+        if amount > invoice.balance_due:
+            messages.error(request, f'Payment amount cannot exceed the remaining due amount of ৳{invoice.balance_due}.')
+            return render(request, 'inventory/submit_payment.html', {'invoice': invoice, 'payment_methods': Invoice.PAYMENT_METHOD_CHOICES})
+
+        invoice.add_payment(amount, method=payment_method, reference=reference, notes=notes)
+        messages.success(request, f'Payment of ৳{amount} submitted successfully and is waiting for admin approval.')
+        return redirect('inventory:invoice_detail', invoice_id=invoice.id)
+
+    context = {
+        'invoice': invoice,
+        'payment_methods': Invoice.PAYMENT_METHOD_CHOICES,
+        'remaining_due': invoice.balance_due,
+    }
+    return render(request, 'inventory/submit_payment.html', context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def approve_payment(request, invoice_id):
+    """Admin confirms a submitted payment against an invoice."""
+    if not _is_admin_user(request.user):
+        messages.error(request, 'Only admin can approve payments.')
+        return redirect('home')
+
+    invoice = get_object_or_404(Invoice, id=invoice_id)
+    if invoice.amount_paid <= 0:
+        messages.warning(request, 'There is no submitted payment to approve for this invoice.')
+        return redirect('inventory:invoice_detail', invoice_id=invoice.id)
+
+    if invoice.payment_status == 'paid':
+        messages.info(request, 'This invoice already has a confirmed full payment.')
+        return redirect('inventory:invoice_detail', invoice_id=invoice.id)
+
+    if invoice.amount_paid >= invoice.total_amount:
+        invoice.payment_status = 'paid'
+    else:
+        invoice.payment_status = 'partial'
+
+    invoice.save(update_fields=['payment_status', 'updated_at'])
+    messages.success(request, f'Invoice {invoice.invoice_number} payment status updated by admin approval.')
+    return redirect('inventory:invoice_detail', invoice_id=invoice.id)
+
+
+@login_required
+@require_http_methods(["POST"])
+def approve_stock_request(request, request_id):
+    """Approve dealer stock request and create invoice"""
+    if not request.user.is_staff:
+        messages.error(request, "Only admin can approve stock requests")
+        return redirect('home')
+    
+    stock_request = get_object_or_404(DealerStockRequest, id=request_id)
+    
+    if stock_request.status != 'pending':
+        messages.warning(request, f"This request is already {stock_request.get_status_display()}")
+        return redirect('admin:inventory_dealerstockrequest_change', request_id)
+    
+    try:
+        # Approve request
+        stock_request.status = 'approved'
+        stock_request.approved_by = request.user
+        from django.utils import timezone
+        stock_request.approved_at = timezone.now()
+        stock_request.save()
+        
+        # Create invoice
+        invoice = InvoiceGenerator.create_dealer_invoice(stock_request)
+        
+        messages.success(request, f"Stock request approved. Invoice {invoice.invoice_number} created.")
+    except Exception as e:
+        messages.error(request, f"Error: {str(e)}")
+    
+    return redirect('admin:inventory_dealerstockrequest_change', request_id)
+
+
+@login_required
+@require_http_methods(["POST"])
+def approve_seller_order(request, order_id):
+    """Approve seller order and create invoice"""
+    seller_order = get_object_or_404(SellerOrder, id=order_id)
+    
+    # Check if user is the dealer
+    try:
+        dealer = Dealer.objects.get(user=request.user)
+        if seller_order.dealer != dealer:
+            messages.error(request, "You don't have permission to approve this order")
+            return redirect('home')
+    except Dealer.DoesNotExist:
+        messages.error(request, "You are not a dealer")
+        return redirect('home')
+    
+    if seller_order.status != 'pending':
+        messages.warning(request, f"This order is already {seller_order.get_status_display()}")
+        return redirect('dealers:seller_orders')
+    
+    try:
+        # Approve order
+        seller_order.status = 'approved'
+        seller_order.approved_by = request.user
+        from django.utils import timezone
+        seller_order.approved_at = timezone.now()
+        seller_order.save()
+        
+        # Create invoice
+        invoice = InvoiceGenerator.create_seller_invoice(seller_order)
+        
+        messages.success(request, f"Order approved. Invoice {invoice.invoice_number} created.")
+    except Exception as e:
+        messages.error(request, f"Error: {str(e)}")
+    
+    return redirect('dealers:seller_orders')
+
+
+@login_required
+@require_http_methods(["GET"])
+def invoice_summary(request):
+    """Dashboard summary of invoices"""
+    user = request.user
+    
+    try:
+        dealer = Dealer.objects.get(user=user)
+        invoices = Invoice.objects.filter(dealer=dealer)
+        
+        summary = {
+            'total_invoices': invoices.count(),
+            'paid': invoices.filter(payment_status='paid').count(),
+            'unpaid': invoices.filter(payment_status='unpaid').count(),
+            'partial': invoices.filter(payment_status='partial').count(),
+            'total_amount': invoices.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0'),
+            'total_paid': invoices.aggregate(Sum('amount_paid'))['amount_paid__sum'] or Decimal('0'),
+            'total_due': invoices.aggregate(Sum('balance_due'))['balance_due__sum'] or Decimal('0'),
+        }
+        
+        return JsonResponse(summary)
+    except Dealer.DoesNotExist:
+        try:
+            seller = SalesOfficer.objects.get(user=user)
+            invoices = Invoice.objects.filter(seller=seller)
+            
+            summary = {
+                'total_invoices': invoices.count(),
+                'paid': invoices.filter(payment_status='paid').count(),
+                'unpaid': invoices.filter(payment_status='unpaid').count(),
+                'partial': invoices.filter(payment_status='partial').count(),
+                'total_amount': invoices.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0'),
+                'total_paid': invoices.aggregate(Sum('amount_paid'))['amount_paid__sum'] or Decimal('0'),
+                'total_due': invoices.aggregate(Sum('balance_due'))['balance_due__sum'] or Decimal('0'),
+            }
+            
+            return JsonResponse(summary)
+        except SalesOfficer.DoesNotExist:
+            return JsonResponse({'error': 'User is not a dealer or seller'}, status=400)

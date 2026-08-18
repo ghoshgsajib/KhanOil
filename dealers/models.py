@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from products.models import ProductPackage
+from location.models import Division, District, Area
 
 
 class Dealer(models.Model):
@@ -17,12 +18,13 @@ class Dealer(models.Model):
     phone = models.CharField(max_length=15)
     email = models.EmailField()
     address = models.TextField()
-    division = models.CharField(max_length=50)
-    district = models.CharField(max_length=50)
-    area = models.CharField(max_length=100)
+    division = models.ForeignKey(Division, on_delete=models.PROTECT, null=True, blank=True)
+    district = models.ForeignKey(District, on_delete=models.PROTECT, null=True, blank=True)
+    area = models.ForeignKey(Area, on_delete=models.PROTECT, null=True, blank=True)
     photo = models.ImageField(upload_to='dealers/photos/', null=True, blank=True)
-    trade_license = models.CharField(max_length=50)
-    vat_reg = models.CharField(max_length=50)
+    trade_license = models.CharField(max_length=50, blank=True, default='')
+    trade_license_file = models.FileField(upload_to='dealers/licenses/', null=True, blank=True)
+    vat_reg = models.CharField(max_length=50, blank=True, default='')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

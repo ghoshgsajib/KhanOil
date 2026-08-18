@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up as {{ role }} - Standard Vegetable Oil{% endblock %}
+
+{% block content %}
+<div class="signup-shell">
+    <div class="signup-grid">
+        <div class="signup-hero">
+            <div class="signup-badge">
+                <i class="bi bi-person-vcard"></i>
+                <span>{{ role }}</span>
+            </div>
+            <h1>Fill in your details to continue</h1>
+            {% if 'Dealer' in role %}
+                <p>Enter your business details so the admin can review and approve your dealer request.</p>
+            {% else %}
+                <p>Create your seller account and start using the system for shop sales and stock requests.</p>
+            {% endif %}
+
+            <div class="signup-points">
+                <div class="signup-point"><i class="bi bi-check2-circle"></i><span>Enter all required fields</span></div>
+                <div class="signup-point"><i class="bi bi-shield-check"></i><span>Keep documents ready</span></div>
+                <div class="signup-point"><i class="bi bi-palette2"></i><span>Simple and guided form</span></div>
+            </div>
+        </div>
+
+        <div class="signup-card card border-0">
+            <div class="card-body p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="signup-icon"><i class="bi bi-person-plus"></i></div>
+                    <h2 class="card-title mb-2">{{ role }}</h2>
+                    {% if 'Dealer' in role %}
+                        <p class="text-muted mb-0">All fields marked * are required for dealer signup</p>
+                    {% else %}
+                        <p class="text-muted mb-0">All fields marked * are required for seller signup</p>
+                    {% endif %}
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate class="needs-validation">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="signup-section">
+                        <div class="section-head">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Step 1. Account details</span>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Username *</label>
+                                <div class="input-group signup-input">
+                                    <span class="input-group-text"><i class="bi bi-at"></i></span>
+                                    {{ form.username }}
+                                </div>
+                                {% if form.username.errors %}<div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <div class="input-group signup-input">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    {{ form.email }}
+                                </div>
+                                {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Password *</label>
+                                <div class="input-group signup-input">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    {{ form.password }}
+                                </div>
+                                {% if form.password.errors %}<div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Confirm Password *</label>
+                                <div class="input-group signup-input">
+                                    <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                                    {{ form.password_confirm }}
+                                </div>
+                                {% if form.password_confirm.errors %}<div class="invalid-feedback d-block">{{ form.password_confirm.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signup-section mt-4">
+                        <div class="section-head">
+                            <i class="bi bi-building"></i>
+                            <span>Step 2. Business & location</span>
+                        </div>
+                        <div class="row g-4">
+                            {% if 'Dealer' in role %}
+                                <div class="col-md-6">
+                                    <label class="form-label">Full name *</label>
+                                    {{ form.full_name }}
+                                    {% if form.full_name.errors %}<div class="invalid-feedback d-block">{{ form.full_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Company / Business name *</label>
+                                    {{ form.company_name }}
+                                    {% if form.company_name.errors %}<div class="invalid-feedback d-block">{{ form.company_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Owner name *</label>
+                                    {{ form.owner_name }}
+                                    {% if form.owner_name.errors %}<div class="invalid-feedback d-block">{{ form.owner_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone number *</label>
+                                    {{ form.phone }}
+                                    {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Business type</label>
+                                    {{ form.business_type }}
+                                    {% if form.business_type.errors %}<div class="invalid-feedback d-block">{{ form.business_type.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Trade license number (optional)</label>
+                                    {{ form.trade_license }}
+                                    {% if form.trade_license.errors %}<div class="invalid-feedback d-block">{{ form.trade_license.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">VAT registration (optional)</label>
+                                    {{ form.vat_reg }}
+                                    {% if form.vat_reg.errors %}<div class="invalid-feedback d-block">{{ form.vat_reg.errors.0 }}</div>{% endif %}
+                                </div>
+                            {% else %}
+                                <div class="col-md-6">
+                                    <label class="form-label">Full name *</label>
+                                    {{ form.full_name }}
+                                    {% if form.full_name.errors %}<div class="invalid-feedback d-block">{{ form.full_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Shop name *</label>
+                                    {{ form.shop_name }}
+                                    {% if form.shop_name.errors %}<div class="invalid-feedback d-block">{{ form.shop_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone number *</label>
+                                    {{ form.phone }}
+                                    {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Shop category</label>
+                                    {{ form.shop_category }}
+                                    {% if form.shop_category.errors %}<div class="invalid-feedback d-block">{{ form.shop_category.errors.0 }}</div>{% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="col-12">
+                                <label class="form-label">Address *</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}<div class="invalid-feedback d-block">{{ form.address.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Division *</label>
+                                {{ form.division }}
+                                {% if form.division.errors %}<div class="invalid-feedback d-block">{{ form.division.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">District *</label>
+                                {{ form.district }}
+                                {% if form.district.errors %}<div class="invalid-feedback d-block">{{ form.district.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Area *</label>
+                                {{ form.area }}
+                                {% if form.area.errors %}<div class="invalid-feedback d-block">{{ form.area.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signup-section mt-4">
+                        <div class="section-head">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                            <span>Step 3. Documents</span>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Profile image</label>
+                                {{ form.profile_photo }}
+                                {% if form.profile_photo.errors %}<div class="invalid-feedback d-block">{{ form.profile_photo.errors.0 }}</div>{% endif %}
+                                <small class="text-muted d-block mt-2">Accepted: JPG, JPEG, PNG, GIF (max 2MB)</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                {% if 'Dealer' in role %}
+                                    <label class="form-label">Trade license document (optional)</label>
+                                    {{ form.trade_license_file }}
+                                    {% if form.trade_license_file.errors %}<div class="invalid-feedback d-block">{{ form.trade_license_file.errors.0 }}</div>{% endif %}
+                                {% else %}
+                                    <label class="form-label">Shop license document (optional)</label>
+                                    {{ form.shop_license_file }}
+                                    {% if form.shop_license_file.errors %}<div class="invalid-feedback d-block">{{ form.shop_license_file.errors.0 }}</div>{% endif %}
+                                {% endif %}
+                                <small class="text-muted d-block mt-2">Accepted: PDF, JPG, PNG (max 5MB)</small>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check signup-check mt-2">
+                                    {{ form.terms }}
+                                    <label class="form-check-label" for="{{ form.terms.id_for_label }}">{{ form.terms.label }}</label>
+                                </div>
+                                {% if form.terms.errors %}<div class="invalid-feedback d-block">{{ form.terms.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        {% if 'Dealer' in role %}
+                            <button type="submit" class="btn btn-signup btn-lg">Submit dealer request</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-signup btn-lg">Create seller account</button>
+                        {% endif %}
+                    </div>
+
+                    <div class="signup-footer">
+                        <span>Already have an account?</span>
+                        <a href="{% url 'accounts:login' %}">Login here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .signup-shell {
+        padding: 2rem 0 3rem;
+    }
+    .signup-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 1.5rem;
+        align-items: stretch;
+    }
+    .signup-hero,
+    .signup-card {
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+    .signup-hero {
+        background: linear-gradient(135deg, #0f6623 0%, #1b9b57 50%, #2fb869 100%);
+        color: #fff;
+        padding: 2.25rem;
+        position: relative;
+    }
+    .signup-hero::before {
+        content: '';
+        position: absolute;
+        inset: auto -120px -120px auto;
+        width: 260px;
+        height: 260px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+    .signup-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .signup-hero h1 {
+        font-size: clamp(2rem, 3vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+    .signup-hero p {
+        max-width: 28rem;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 1.02rem;
+        margin-bottom: 1.5rem;
+    }
+    .signup-points {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+    .signup-point {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(4px);
+    }
+    .signup-point i {
+        font-size: 1.1rem;
+        color: #d1fae5;
+    }
+    .signup-card {
+        background: rgba(255, 255, 255, 0.98);
+    }
+    .signup-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1rem;
+        color: #fff;
+        font-size: 1.7rem;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    }
+    .card-title {
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .signup-section {
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-radius: 22px;
+        padding: 1.2rem;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+    }
+    .section-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 1rem;
+    }
+    .section-head i {
+        color: #2563eb;
+    }
+    .signup-input .input-group-text {
+        background: #eff6ff;
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        color: #2563eb;
+        min-width: 48px;
+        justify-content: center;
+    }
+    .signup-input .form-control,
+    .signup-input .form-select {
+        border-left: 0;
+    }
+    .signup-input .form-control:focus,
+    .signup-input .form-select:focus {
+        box-shadow: none;
+        border-color: rgba(37, 99, 235, 0.45);
+    }
+    .signup-input .form-control,
+    .signup-input .form-control:focus,
+    .signup-input .form-select,
+    .signup-input .form-select:focus {
+        border-radius: 0 14px 14px 0;
+    }
+    .signup-input .input-group-text {
+        border-radius: 14px 0 0 14px;
+    }
+    .signup-check .form-check-input:checked {
+        background-color: #2563eb;
+        border-color: #2563eb;
+    }
+    .btn-signup {
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 14px 28px rgba(37, 99, 235, 0.24);
+    }
+    .btn-signup:hover {
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 16px 32px rgba(37, 99, 235, 0.3);
+    }
+    .signup-footer {
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-top: 1.5rem;
+    }
+    .signup-footer a {
+        color: #2563eb;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .signup-footer a:hover {
+        text-decoration: underline;
+    }
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    @media (max-width: 991px) {
+        .signup-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const formElements = document.querySelectorAll('.needs-validation input, .needs-validation select, .needs-validation textarea');
+        formElements.forEach(function (element) {
+            if (!element.classList.contains('form-control') && !element.classList.contains('form-select') && !element.classList.contains('form-check-input')) {
+                if (element.tagName === 'SELECT') {
+                    element.classList.add('form-select');
+                } else {
+                    element.classList.add('form-control');
+                }
+            }
+        });
+
+        const divisionSelect = document.querySelector('select[name="division"]');
+        const districtSelect = document.querySelector('select[name="district"]');
+        const areaSelect = document.querySelector('select[name="area"]');
+
+        if (divisionSelect && districtSelect) {
+            divisionSelect.addEventListener('change', function () {
+                const divisionId = this.value;
+                districtSelect.innerHTML = '<option value="">-- Select District --</option>';
+                if (areaSelect) {
+                    areaSelect.innerHTML = '<option value="">-- Select Area --</option>';
+                }
+
+                if (!divisionId) {
+                    return;
+                }
+
+                fetch(`/accounts/api/districts/${divisionId}/`)
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        data.districts.forEach(function (district) {
+                            const option = document.createElement('option');
+                            option.value = district.id;
+                            option.textContent = district.name;
+                            districtSelect.appendChild(option);
+                        });
+                    })
+                    .catch(function () {
+                        districtSelect.innerHTML = '<option value="">-- Select District --</option>';
+                    });
+            });
+
+            if (districtSelect && areaSelect) {
+                districtSelect.addEventListener('change', function () {
+                    const districtId = this.value;
+                    areaSelect.innerHTML = '<option value="">-- Select Area --</option>';
+
+                    if (!districtId) {
+                        return;
+                    }
+
+                    fetch(`/accounts/api/areas/${districtId}/`)
+                        .then(function (response) { return response.json(); })
+                        .then(function (data) {
+                            data.areas.forEach(function (area) {
+                                const option = document.createElement('option');
+                                option.value = area.id;
+                                option.textContent = area.name;
+                                areaSelect.appendChild(option);
+                            });
+                        })
+                        .catch(function () {
+                            areaSelect.innerHTML = '<option value="">-- Select Area --</option>';
+                        });
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

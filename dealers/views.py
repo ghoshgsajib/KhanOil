@@ -2,19 +2,31 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum, Count, Q
+from django.db.models import Sum, Count, Q, F, DecimalField, ExpressionWrapper
 from django.utils import timezone
+from decimal import Decimal
 from datetime import timedelta
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.urls import reverse
 
 from .models import Dealer, ProductRequest
 from sales_officers.models import SalesOfficer
 from orders.models import Order, Shop, OrderItem
-from products.models import Product, ProductPackage
-from stock.models import StockEntry
+from products.models import Category, Product, ProductPackage
+from stock.models import StockEntry, StockTransaction
+from inventory.models import Invoice
+from inventory.invoice_service import InvoiceGenerator
 from django.contrib.auth.models import User
 from accounts.models import Profile
+
+
+def _is_admin_user(user):
+    """Return True for admin accounts, including role-based admin profiles."""
+    if not user or not user.is_active:
+        return False
+    profile = getattr(user, 'profile', None)
+    role = getattr(profile, 'role', None)
+    return bool(user.is_superuser or user.is_staff or role == 'admin')
 
 
 @login_required
@@ -22,6 +34,11 @@ def dealer_dashboard(request):
     """Dealer Dashboard - শুধুমাত্র Dealer এর জন্য
     Adds simple revenue & profit summary (computed from delivered orders and package cost_price_per_carton).
     """
+    profile = getattr(request.user, 'profile', None)
+    if not profile or profile.role != 'dealer':
+        messages.error(request, 'This dashboard is only available to dealers.')
+        return HttpResponseForbidden('This dashboard is only available to dealers.')
+
     from decimal import Decimal
 
     # Check if user is Dealer (linked by user). If not, try to auto-link by email.
@@ -49,6 +66,12 @@ def dealer_dashboard(request):
     total_orders = Order.objects.filter(dealer=dealer).count()
     pending_orders = Order.objects.filter(dealer=dealer, status='pending').count()
     confirmed_orders = Order.objects.filter(dealer=dealer, status='confirmed').count()
+
+    stock_entries = StockEntry.objects.filter(dealer=dealer)
+    stock_in = StockTransaction.objects.filter(stock_entry__dealer=dealer, transaction_type='in').aggregate(total=Sum('quantity_cartons'))['total'] or 0
+    stock_out = StockTransaction.objects.filter(stock_entry__dealer=dealer, transaction_type='out').aggregate(total=Sum('quantity_cartons'))['total'] or 0
+    pending_stock = ProductRequest.objects.filter(dealer=dealer, status='pending').aggregate(total=Sum('requested_cartons'))['total'] or 0
+    current_stock = stock_entries.aggregate(total=Sum('quantity_cartons'))['total'] or 0
     
     # Due Amount (Payment not completed)
     due_amount = Order.objects.filter(
@@ -89,12 +112,12 @@ def dealer_dashboard(request):
     # Pending seller requests in dealer's region (no dealer assigned yet)
     from django.db.models import Q
     pending_sellers = SalesOfficer.objects.filter(dealer__isnull=True, is_active=False)
-    if dealer.area:
-        pending_sellers = pending_sellers.filter(Q(area__iexact=dealer.area) | Q(district__iexact=dealer.district) | Q(division__iexact=dealer.division))
-    elif dealer.district:
-        pending_sellers = pending_sellers.filter(Q(district__iexact=dealer.district) | Q(division__iexact=dealer.division))
+    if dealer.area_id:
+        pending_sellers = pending_sellers.filter(Q(area=dealer.area) | Q(district=dealer.district) | Q(division=dealer.division))
+    elif dealer.district_id:
+        pending_sellers = pending_sellers.filter(Q(district=dealer.district) | Q(division=dealer.division))
     else:
-        pending_sellers = pending_sellers.filter(division__iexact=dealer.division)
+        pending_sellers = pending_sellers.filter(division=dealer.division)
 
     # Product list with per-package stock for this dealer (for quick dashboard view)
     product_data = []
@@ -123,6 +146,13 @@ def dealer_dashboard(request):
 
     # Simple invoices list (treat confirmed/delivered orders as invoices for now)
     invoices = Order.objects.filter(dealer=dealer, status__in=['confirmed', 'delivered']).order_by('-order_date')[:50]
+    invoice_qs = Invoice.objects.filter(dealer=dealer)
+    seller_invoice_qs = invoice_qs.filter(invoice_type='seller_order')
+    admin_invoice_qs = invoice_qs.filter(invoice_type='dealer_stock')
+    payment_in_total = seller_invoice_qs.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+    payment_in_due = (seller_invoice_qs.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')) - payment_in_total
+    payment_out_total = admin_invoice_qs.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+    payment_out_due = (admin_invoice_qs.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')) - payment_out_total
 
     context = {
         'dealer': dealer,
@@ -131,9 +161,17 @@ def dealer_dashboard(request):
             'total_orders': total_orders,
             'pending_orders': pending_orders,
             'confirmed_orders': confirmed_orders,
+            'stock_in': stock_in,
+            'stock_out': stock_out,
+            'pending_stock': pending_stock,
+            'current_stock': current_stock,
             'due_amount': due_amount,
             'total_revenue': total_revenue,
             'total_profit': total_profit,
+            'payment_in_total': payment_in_total,
+            'payment_in_due': payment_in_due,
+            'payment_out_total': payment_out_total,
+            'payment_out_due': payment_out_due,
         },
         'shops': shops,
         'orders': recent_orders,
@@ -151,7 +189,7 @@ def dealer_dashboard(request):
 def admin_dashboard(request):
     """Admin view: show global dealer/seller/order summaries."""
     user = request.user
-    if not user.is_staff and not (hasattr(user, 'profile') and user.profile.role == 'admin'):
+    if not _is_admin_user(user):
         messages.error(request, 'Admin dashboard is for admin users only.')
         return redirect('home')
 
@@ -161,11 +199,71 @@ def admin_dashboard(request):
     total_orders = Order.objects.count()
     pending_orders = Order.objects.filter(status='pending').count()
 
-    # top dealers by total orders
+    today = timezone.localdate()
+    weekly_start = today - timedelta(days=6)
+    month_start = today.replace(day=1)
+    active_order_statuses = ['confirmed', 'processing', 'loaded', 'delivered']
+
+    # 7-day operational report for admin
+    weekly_invoice_scope = Invoice.objects.filter(issue_date__gte=weekly_start, issue_date__lte=today)
+    weekly_dealer_invoice_scope = weekly_invoice_scope.filter(invoice_type='seller_order')
+    weekly_admin_invoice_scope = weekly_invoice_scope.filter(invoice_type='dealer_stock')
+
+    weekly_dealer_sales = weekly_dealer_invoice_scope.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+    weekly_dealer_paid = weekly_dealer_invoice_scope.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+    weekly_dealer_due = weekly_dealer_sales - weekly_dealer_paid
+    weekly_admin_sales = weekly_admin_invoice_scope.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+    weekly_admin_paid = weekly_admin_invoice_scope.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+    weekly_admin_due = weekly_admin_sales - weekly_admin_paid
+
+    weekly_series = []
+    for day_offset in range(7):
+        day = weekly_start + timedelta(days=day_offset)
+        daily_scope = weekly_invoice_scope.filter(issue_date=day)
+        daily_dealer_sales = daily_scope.filter(invoice_type='seller_order').aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        daily_admin_sales = daily_scope.filter(invoice_type='dealer_stock').aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        weekly_series.append({
+            'day_label': day.strftime('%d %b'),
+            'dealer_sales': daily_dealer_sales,
+            'admin_sales': daily_admin_sales,
+        })
+
+    # Monthly financial report
+    monthly_orders = Order.objects.filter(
+        status__in=active_order_statuses,
+        order_date__date__gte=month_start,
+        order_date__date__lte=today,
+    )
+    monthly_revenue = monthly_orders.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+    monthly_collected = monthly_orders.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+    monthly_due = monthly_revenue - monthly_collected
+
+    monthly_cost_expression = ExpressionWrapper(
+        F('carton_quantity') * F('product_package__cost_price_per_carton'),
+        output_field=DecimalField(max_digits=14, decimal_places=2),
+    )
+    monthly_cost = (
+        OrderItem.objects.filter(order__in=monthly_orders)
+        .aggregate(total=Sum(monthly_cost_expression))['total']
+        or Decimal('0')
+    )
+    monthly_profit = monthly_revenue - monthly_cost
+
+    weekly_dealer_rows = Dealer.objects.annotate(
+        weekly_orders=Count('orders', filter=Q(orders__order_date__date__gte=weekly_start, orders__order_date__date__lte=today)),
+        weekly_sales=Sum('orders__total_amount', filter=Q(orders__order_date__date__gte=weekly_start, orders__order_date__date__lte=today)),
+    ).order_by('-weekly_sales', '-weekly_orders', 'name')[:10]
+
+    weekly_seller_rows = SalesOfficer.objects.select_related('dealer').annotate(
+        weekly_orders=Count('orders', filter=Q(orders__order_date__date__gte=weekly_start, orders__order_date__date__lte=today)),
+        weekly_sales=Sum('orders__total_amount', filter=Q(orders__order_date__date__gte=weekly_start, orders__order_date__date__lte=today)),
+    ).order_by('-weekly_sales', '-weekly_orders', 'name')[:10]
+
+    # Top dealers by total orders and total shops
     dealers_with_stats = Dealer.objects.annotate(
-        dealer_orders=Count('orders'),
-        dealer_shops=Count('shops'),
-    ).order_by('-dealer_orders')[:20]
+        dealer_orders=Count('orders', distinct=True),
+        dealer_shops=Count('shops', distinct=True),
+    ).order_by('-dealer_orders', 'name')[:20]
 
     context = {
         'stats': {
@@ -176,6 +274,26 @@ def admin_dashboard(request):
             'pending_orders': pending_orders,
         },
         'dealers': dealers_with_stats,
+        'weekly': {
+            'start': weekly_start,
+            'end': today,
+            'dealer_sales': weekly_dealer_sales,
+            'dealer_due': weekly_dealer_due,
+            'admin_sales': weekly_admin_sales,
+            'admin_due': weekly_admin_due,
+            'series': weekly_series,
+        },
+        'monthly': {
+            'start': month_start,
+            'end': today,
+            'revenue': monthly_revenue,
+            'collected': monthly_collected,
+            'due': monthly_due,
+            'cost': monthly_cost,
+            'profit': monthly_profit,
+        },
+        'weekly_dealer_rows': weekly_dealer_rows,
+        'weekly_seller_rows': weekly_seller_rows,
     }
     return render(request, 'dealers/admin_dashboard.html', context)
 
@@ -209,9 +327,20 @@ def dealer_products(request):
     dealer, redirect_resp = _get_dealer_for_request(request)
     if redirect_resp:
         return redirect_resp
-    
-    products = Product.objects.filter(is_active=True)
-    
+
+    selected_category = request.GET.get('category', 'all')
+    products = Product.objects.filter(is_active=True).select_related('category')
+    if selected_category and selected_category.lower() != 'all':
+        products = products.filter(category__code=Category.normalize_code(selected_category))
+
+    category_tabs = [
+        {'slug': 'all', 'label': 'ALL'},
+        {'slug': 'chal', 'label': '🍚 CHAL'},
+        {'slug': 'dal', 'label': '🫘 DAL'},
+        {'slug': 'oil', 'label': '🛢️ OIL'},
+        {'slug': 'others', 'label': '📦 OTHERS'},
+    ]
+
     product_data = []
     for product in products:
         packages = ProductPackage.objects.filter(product=product, is_active=True)
@@ -219,30 +348,41 @@ def dealer_products(request):
         for p in packages:
             stock_agg = StockEntry.objects.filter(package=p, dealer=dealer).aggregate(total=Sum('quantity_cartons'))
             stock_qty = stock_agg.get('total') or 0
+            stock_in = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='in').aggregate(total=Sum('quantity_cartons'))['total'] or 0
+            stock_out = StockTransaction.objects.filter(stock_entry__package=p, stock_entry__dealer=dealer, transaction_type='out').aggregate(total=Sum('quantity_cartons'))['total'] or 0
+            pending_stock = ProductRequest.objects.filter(dealer=dealer, product_package=p, status='pending').aggregate(total=Sum('requested_cartons'))['total'] or 0
+            p.display_price = p.get_price_for_role('dealer')
+            p.price_label = 'Dealer Price'
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
-                'price': p.price_per_carton,
+                'stock_in': stock_in,
+                'stock_out': stock_out,
+                'pending_stock': pending_stock,
+                'current_stock': stock_qty,
+                'price': p.get_price_for_role('dealer'),
                 'cost': p.cost_price_per_carton,
             })
         product_data.append({
             'product': product,
             'packages': pkgs,
         })
-    
+
     # fetch pending product requests created by sellers for quick receive actions
-    try:
-        from .models import ProductRequest
-        pending_seller_requests = ProductRequest.objects.filter(dealer=dealer, sales_officer__isnull=False, status='pending').select_related('sales_officer', 'product_package').order_by('created_at')
-    except Exception:
-        pending_seller_requests = []
+    pending_seller_requests = ProductRequest.objects.filter(
+        dealer=dealer,
+        sales_officer__isnull=False,
+        status='pending'
+    ).select_related('sales_officer', 'product_package').order_by('created_at')
 
     context = {
         'dealer': dealer,
         'product_data': product_data,
         'pending_seller_requests': pending_seller_requests,
+        'category_tabs': category_tabs,
+        'selected_category': selected_category,
     }
-    
+
     return render(request, 'dealers/products.html', context)
 
 
@@ -590,8 +730,38 @@ def confirm_order(request, order_id):
 
     if order.status == 'pending':
         order.status = 'confirmed'
-        order.save()
-        messages.success(request, f'Order #{order.order_number} confirmed!')
+        order.save(update_fields=['status', 'updated_at'])
+
+        order_item = order.items.select_related('product_package__product').first()
+        if order_item and order_item.product_package and order_item.product_package.product:
+            invoice_defaults = {
+                'invoice_number': InvoiceGenerator._next_invoice_number(),
+                'invoice_type': 'seller_order',
+                'dealer': dealer,
+                'seller': order.sales_officer,
+                'issuer': request.user,
+                'product': order_item.product_package.product,
+                'quantity': order_item.carton_quantity,
+                'unit_price': order_item.price_per_carton,
+                'subtotal': order_item.total_price,
+                'discount': Decimal('0.00'),
+                'tax_rate': Decimal('0.00'),
+                'tax_amount': Decimal('0.00'),
+                'total_amount': order.total_amount,
+                'payment_status': 'unpaid',
+                'amount_paid': Decimal('0.00'),
+                'issue_date': timezone.now().date(),
+                'due_date': timezone.now().date() + timedelta(days=30),
+                'notes': f'Auto-created from order {order.order_number}',
+            }
+            _, created = Invoice.objects.get_or_create(source_order=order, defaults=invoice_defaults)
+            if created:
+                messages.success(request, f'Order #{order.order_number} confirmed and invoice created.')
+            else:
+                messages.success(request, f'Order #{order.order_number} confirmed. Invoice already exists.')
+        else:
+            messages.success(request, f'Order #{order.order_number} confirmed!')
+            messages.warning(request, 'Invoice was not created because order item data is incomplete.')
     else:
         messages.warning(request, 'Order cannot be confirmed!')
 
@@ -610,7 +780,7 @@ def approve_seller(request, sales_officer_id):
     """
     # Admin/staff override: allow assigning to a specified dealer
     user = request.user
-    is_admin = user.is_staff or (hasattr(user, 'profile') and getattr(user.profile, 'role', None) == 'admin')
+    is_admin = _is_admin_user(user)
 
     if is_admin:
         # admin must provide a dealer_id to assign the seller to
@@ -636,11 +806,11 @@ def approve_seller(request, sales_officer_id):
     if not is_admin:
         allowed = False
         try:
-            if dealer.area and so.area and dealer.area.strip().lower() == so.area.strip().lower():
+            if dealer.area_id and so.area_id and dealer.area_id == so.area_id:
                 allowed = True
-            elif dealer.district and so.district and dealer.district.strip().lower() == so.district.strip().lower():
+            elif dealer.district_id and so.district_id and dealer.district_id == so.district_id:
                 allowed = True
-            elif dealer.division and so.division and dealer.division.strip().lower() == so.division.strip().lower():
+            elif dealer.division_id and so.division_id and dealer.division_id == so.division_id:
                 allowed = True
         except Exception:
             allowed = False

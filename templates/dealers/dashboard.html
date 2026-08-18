@@ -1,298 +1,346 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mt-4">
-    <style>
-        .metric-card .icon {font-size: 1.6rem; opacity: .95}
-        .metric-card .value {font-weight:700;font-size:1.35rem}
-        .metric-card {border-left: 4px solid transparent}
-        .metric-card.success{border-left-color:#198754}
-        .metric-card.warning{border-left-color:#ffc107}
-        .metric-card.primary{border-left-color:#0d6efd}
-        .metric-card.danger{border-left-color:#dc3545}
-        /* Responsive tweaks */
-        @media (max-width: 768px) {
-            .metric-card .icon {font-size: 1.9rem}
-            .metric-card .value {font-size:1.15rem}
-            .card .btn {width:100%;}
-            .d-flex.align-items-center.gap-3 {flex-wrap:wrap}
-        }
-    </style>
-    <div class="d-flex align-items-center justify-content-between mb-3">
-        <h1 class="mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dealer Dashboard</h1>
-        <div class="text-muted small">Welcome back, {{ dealer.owner_name }}</div>
+<div class="section-stack">
+  <section class="hero-card">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="hero-chip"><i class="bi bi-speedometer2"></i> Dealer control hub</span>
+        <h1 class="display-6 fw-bold mt-3 mb-2">Dealer Dashboard</h1>
+        <p class="text-white-50 mb-0">
+          Welcome back, {{ dealer.owner_name }}. Review your sellers, shop network, orders, stock movement, collections, and dues from one page.
+        </p>
+      </div>
+      <div class="col-lg-4">
+        <div class="surface-card-soft p-4 text-dark">
+          <div class="small text-uppercase text-muted mb-2">Business Summary</div>
+          <div class="d-flex justify-content-between mb-2"><span>Status</span><strong>{{ dealer.status|title }}</strong></div>
+          <div class="d-flex justify-content-between mb-2"><span>Dealer Name</span><strong>{{ dealer.name }}</strong></div>
+          <div class="d-flex justify-content-between mb-2"><span>Area</span><strong>{{ dealer.area }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Total Orders</span><strong>{{ stats.total_orders }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-3">
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-shop"></i></div>
+        <div>
+          <div class="metric-label">Total Shops</div>
+          <div class="metric-value">{{ stats.total_shops }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="metric-label">Payment In</div>
+          <div class="metric-value">৳{{ stats.payment_in_total|floatformat:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+          <div class="metric-label">Seller Due</div>
+          <div class="metric-value">৳{{ stats.payment_in_due|floatformat:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-arrow-left-right"></i></div>
+        <div>
+          <div class="metric-label">Admin Due</div>
+          <div class="metric-value">৳{{ stats.payment_out_due|floatformat:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-box-seam"></i></div>
+        <div>
+          <div class="metric-label">Stock In</div>
+          <div class="metric-value">{{ stats.stock_in }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-truck"></i></div>
+        <div>
+          <div class="metric-label">Stock Out</div>
+          <div class="metric-value">{{ stats.stock_out }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-archive"></i></div>
+        <div>
+          <div class="metric-label">Available Stock</div>
+          <div class="metric-value">{{ stats.current_stock }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-clock-history"></i></div>
+        <div>
+          <div class="metric-label">Pending Requests</div>
+          <div class="metric-value">{{ stats.pending_stock }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-8">
+      <div class="surface-card p-4 h-100">
+        <div class="dashboard-header mb-3">
+          <div>
+            <span class="eyebrow">Overview</span>
+            <h2 class="h3 fw-bold mb-1">Dealer information</h2>
+            <p class="text-muted mb-0">Core business details and quick navigation.</p>
+          </div>
+          <a class="btn btn-primary rounded-pill px-4" href="{% url 'dealers:product_list' %}">
+            <i class="bi bi-grid me-2"></i>Browse Products
+          </a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="action-tile h-100">
+              <i class="bi bi-person-vcard"></i>
+              <div>
+                <div class="fw-semibold">{{ dealer.name }}</div>
+                <div class="text-muted small">Owner: {{ dealer.owner_name }}</div>
+                <div class="text-muted small">Area: {{ dealer.area }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="action-tile h-100">
+              <i class="bi bi-currency-dollar"></i>
+              <div>
+                <div class="fw-semibold">Financial Snapshot</div>
+                <div class="text-muted small">Revenue: ৳{{ stats.total_revenue|floatformat:0 }}</div>
+                <div class="text-muted small">Profit: ৳{{ stats.total_profit|floatformat:0 }}</div>
+                <div class="text-muted small">Payment Out: ৳{{ stats.payment_out_total|floatformat:0 }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm metric-card">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <i class="bi bi-shop icon text-secondary"></i>
-                    <div>
-                        <h6 class="card-title mb-0">Total Shops</h6>
-                        <p class="value mb-0">{{ stats.total_shops }}</p>
-                    </div>
-                </div>
+    <div class="col-lg-4">
+      <div class="surface-card p-4 h-100">
+        <span class="eyebrow">Quick actions</span>
+        <div class="section-stack">
+          <a class="action-tile text-decoration-none text-reset" href="{% url 'dealers:orders' %}">
+            <i class="bi bi-bag-check"></i>
+            <div>
+              <div class="fw-semibold">Review Orders</div>
+              <div class="small text-muted">Open and confirm seller orders quickly.</div>
             </div>
-
-            <div class="col-12 col-md-8 col-lg-10">
-            <div class="row g-3">
-                <div class="col-6 col-md-3">
-                    <div class="card h-100 shadow-sm metric-card success">
-                        <div class="card-body d-flex gap-3 align-items-center">
-                            <i class="bi bi-cash-stack icon text-success"></i>
-                            <div>
-                                <h6 class="card-title mb-0">Payment IN</h6>
-                                <p class="value mb-0 text-success">৳{{ stats.payment_in_total|floatformat:2 }}</p>
-                                <small class="text-muted">From sellers</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card h-100 shadow-sm metric-card warning">
-                        <div class="card-body d-flex gap-3 align-items-center">
-                            <i class="bi bi-clock-history icon text-warning"></i>
-                            <div>
-                                <h6 class="card-title mb-0">Payment IN Due</h6>
-                                <p class="value mb-0 text-warning">৳{{ stats.payment_in_due|floatformat:2 }}</p>
-                                <small class="text-muted">Pending from sellers</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card h-100 shadow-sm metric-card primary">
-                        <div class="card-body d-flex gap-3 align-items-center">
-                            <i class="bi bi-arrow-left-right icon text-primary"></i>
-                            <div>
-                                <h6 class="card-title mb-0">Payment OUT</h6>
-                                <p class="value mb-0 text-primary">৳{{ stats.payment_out_total|floatformat:2 }}</p>
-                                <small class="text-muted">To admin</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card h-100 shadow-sm metric-card danger">
-                        <div class="card-body d-flex gap-3 align-items-center">
-                            <i class="bi bi-exclamation-triangle icon text-danger"></i>
-                            <div>
-                                <h6 class="card-title mb-0">Payment OUT Due</h6>
-                                <p class="value mb-0 text-danger">৳{{ stats.payment_out_due|floatformat:2 }}</p>
-                                <small class="text-muted">Due to admin</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+          </a>
+          <a class="action-tile text-decoration-none text-reset" href="{% url 'inventory:invoice_list' %}">
+            <i class="bi bi-receipt"></i>
+            <div>
+              <div class="fw-semibold">Invoices & Payments</div>
+              <div class="small text-muted">Check paid, partial, and due invoice status.</div>
             </div>
+          </a>
+          <a class="action-tile text-decoration-none text-reset" href="{% url 'dealers:sales_officers' %}">
+            <i class="bi bi-people"></i>
+            <div>
+              <div class="fw-semibold">Seller Team</div>
+              <div class="small text-muted">Manage seller profiles and assigned team members.</div>
+            </div>
+          </a>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Total Orders</h6>
-                    <p class="h4 mb-0">{{ stats.total_orders }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Added by Admin</h6>
-                    <p class="h4 mb-0 text-success">{{ stats.stock_in }}</p>
-                    <small class="text-muted">Stock approved and added</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Already Dispatched</h6>
-                    <p class="h4 mb-0 text-warning">{{ stats.stock_out }}</p>
-                    <small class="text-muted">Stock already sold or sent out</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Awaiting Approval</h6>
-                    <p class="h4 mb-0 text-danger">{{ stats.pending_stock }}</p>
-                    <small class="text-muted">Requests waiting for admin review</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Available Stock</h6>
-                    <p class="h4 mb-0 text-primary">{{ stats.current_stock }}</p>
-                    <small class="text-muted">Current stock in hand</small>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
-    
-    <!-- Dealer Info -->
-    <section class="mb-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
-                    <div>
-                        <h5 class="mb-1">{{ dealer.name }}</h5>
-                        <p class="mb-0 text-muted">Owner: {{ dealer.owner_name }}</p>
-                        <p class="mb-0"><small>Area: {{ dealer.area }}</small></p>
-                    </div>
-                    <div class="text-md-end">
-                        <p class="mb-1">Status: <strong>{{ dealer.status|title }}</strong></p>
-                        <p class="mb-0">Total Shops: <strong>{{ stats.total_shops }}</strong></p>
-                        <p class="mb-0">Total Orders: <strong>{{ stats.total_orders }}</strong></p>
-                        <div class="mt-2">
-                            <a class="btn btn-sm btn-outline-primary" href="{% url 'dealers:product_list' %}">Browse Products</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <!-- Sales Officers -->
-    <section class="mb-4">
-        <h2 class="h5 mb-3">Your Sales Officers</h2>
-        {% if sales_officers %}
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-                {% for so in sales_officers %}
-                    <div class="col">
-                        <div class="card h-100">
-                            <div class="card-body d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <div>
-                                            <h6 class="card-title mb-0"><i class="bi bi-person-badge me-2 text-muted"></i>{{ so.name }}</h6>
-                                            <div class="small text-muted">ID: {{ so.employee_id }} • Area: {{ so.area }}</div>
-                                        </div>
-                                        <div class="text-end">
-                                            <div class="small text-muted">Orders <strong>{{ so.order_count }}</strong></div>
-                                            <div class="small text-muted">Sales <strong>৳{{ so.total_sales|floatformat:0 }}</strong></div>
-                                        </div>
-                                    </div>
-                                    <div class="mt-auto d-flex gap-2">
-                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dealers:seller_detail' so.id %}">View Profile</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'dealers:seller_orders' so.id %}">View Orders</a>
-                                    </div>
-                                </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p>No Sales Officers assigned yet.</p>
-        {% endif %}
-    </section>
+  </section>
 
-    <!-- Pending Seller Requests -->
-    <section class="mb-4">
-        <h2 class="h5 mb-3">Pending Seller Requests in Your Region</h2>
+  <section class="surface-card p-4">
+    <div class="dashboard-header mb-3">
+      <div>
+        <span class="eyebrow">Sellers</span>
+        <h2 class="h3 fw-bold mb-1">Your Sales Officers</h2>
+        <p class="text-muted mb-0">Each seller shows area, order count, and delivery performance.</p>
+      </div>
+    </div>
+    {% if sales_officers %}
+      <div class="row g-3">
+        {% for so in sales_officers %}
+          <div class="col-md-6 col-xl-4">
+            <div class="surface-card-soft p-4 h-100">
+              <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                  <div class="fw-bold h5 mb-1"><i class="bi bi-person-badge me-2 text-primary"></i>{{ so.name }}</div>
+                  <div class="small text-muted">ID: {{ so.employee_id }}</div>
+                  <div class="small text-muted">Area: {{ so.area }}</div>
+                </div>
+                <span class="info-pill"><i class="bi bi-graph-up"></i>{{ so.order_count }} Orders</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-3">
+                <span>Delivered Sales</span>
+                <strong class="text-dark">৳{{ so.total_sales|floatformat:0 }}</strong>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary btn-sm rounded-pill" href="{% url 'dealers:seller_detail' so.id %}">View Profile</a>
+                <a class="btn btn-outline-secondary btn-sm rounded-pill" href="{% url 'dealers:seller_orders' so.id %}">View Orders</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <div class="fw-semibold mb-1">No sales officers assigned yet</div>
+        <div>Approved sellers in your region will appear here.</div>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-6">
+      <div class="surface-card p-4 h-100">
+        <span class="eyebrow">Approvals</span>
+        <h2 class="h3 fw-bold mb-3">Pending Seller Requests</h2>
         {% if pending_sellers and pending_sellers.count > 0 %}
-            <div class="row row-cols-1 row-cols-md-2 g-3">
-                {% for so in pending_sellers %}
-                    <div class="col">
-                        <div class="card h-100 border-warning">
-                            <div class="card-body">
-                                <h6 class="card-title">{{ so.name }}</h6>
-                                <p class="mb-1 small">Phone: {{ so.phone }}</p>
-                                <p class="mb-1 small">Area: {{ so.area }}{% if so.district %}, {{ so.district }}{% endif %}{% if so.division %}, {{ so.division }}{% endif %}</p>
-                                <div class="mt-2">
-                                    <form method="post" action="{% url 'dealers:approve_seller' so.id %}" class="d-inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn btn-sm btn-success">Approve &amp; Assign</button>
-                                    </form>
-                                    <form method="post" action="{% url 'dealers:reject_seller' so.id %}" class="d-inline ms-2">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
+          <div class="section-stack">
+            {% for so in pending_sellers %}
+              <div class="surface-card-soft p-3">
+                <div class="fw-semibold mb-1">{{ so.name }}</div>
+                <div class="small text-muted mb-2">{{ so.phone }}</div>
+                <div class="small text-muted mb-3">
+                  {{ so.area }}{% if so.district %}, {{ so.district }}{% endif %}{% if so.division %}, {{ so.division }}{% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <form method="post" action="{% url 'dealers:approve_seller' so.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">Approve & Assign</button>
+                  </form>
+                  <form method="post" action="{% url 'dealers:reject_seller' so.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
         {% else %}
-            <p>No pending seller requests in your region.</p>
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <div class="fw-semibold mb-1">No pending seller requests</div>
+            <div>Your region is clear right now.</div>
+          </div>
         {% endif %}
-    </section>
-    
-    <!-- Shops -->
-    <section class="mb-4">
-        <h2 class="h5 mb-3">Your Shops</h2>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="surface-card p-4 h-100">
+        <span class="eyebrow">Shops</span>
+        <h2 class="h3 fw-bold mb-3">Your Shops</h2>
         {% if shops %}
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-                {% for shop in shops %}
-                    <div class="col">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h6 class="card-title">{{ shop.name }}</h6>
-                                <p class="mb-1 small">Owner: {{ shop.owner_name }}</p>
-                                <p class="mb-1 small">Area: {{ shop.area }}</p>
-                                <p class="mb-0 small">District: {{ shop.district }}</p>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
+          <div class="section-stack">
+            {% for shop in shops %}
+              <div class="surface-card-soft p-3">
+                <div class="fw-semibold mb-1">{{ shop.name }}</div>
+                <div class="small text-muted">Owner: {{ shop.owner_name }}</div>
+                <div class="small text-muted">Area: {{ shop.area }}</div>
+                <div class="small text-muted">District: {{ shop.district }}</div>
+              </div>
+            {% endfor %}
+          </div>
         {% else %}
-            <p>No shops yet. Shops from your sales officers will appear here.</p>
+          <div class="empty-state">
+            <i class="bi bi-shop-window"></i>
+            <div class="fw-semibold mb-1">No shops found</div>
+            <div>Shops created under your seller network will appear here.</div>
+          </div>
         {% endif %}
-    </section>
-    
-    <!-- Recent Orders -->
-    <section>
-        <h2 class="h5 mb-3">Recent Orders</h2>
-        {% if orders %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Status</th>
-                            <th style="text-align:right;">Total</th>
-                            <th>Payment</th>
-                            <th>Date</th>
-                            <th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for order in orders %}
-                            <tr>
-                                <td>{{ order.order_number }}</td>
-                                <td>
-                                    {% if order.status == 'pending' %}
-                                      <span class="badge bg-warning text-dark">{{ order.status|title }}</span>
-                                    {% elif order.status == 'confirmed' %}
-                                      <span class="badge bg-info text-dark">{{ order.status|title }}</span>
-                                    {% elif order.status == 'delivered' %}
-                                      <span class="badge bg-success">{{ order.status|title }}</span>
-                                    {% else %}
-                                      <span class="badge bg-secondary">{{ order.status|title }}</span>
-                                    {% endif %}
-                                </td>
-                                <td style="text-align:right;">৳{{ order.total_amount }}</td>
-                                <td>{{ order.payment_status|title }}</td>
-                                <td>{{ order.order_date|date:'Y-m-d' }}</td>
-                                <td class="text-center">
-                                    {% if order.status == 'pending' %}
-                                        <a href="{% url 'dealers:confirm_order' order.id %}" class="btn btn-sm btn-success">Confirm</a>
-                                        <a href="{% url 'dealers:reject_order' order.id %}" class="btn btn-sm btn-danger ms-1">Reject</a>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <p>No recent dealer orders.</p>
-        {% endif %}
-    </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-shell">
+    <div class="panel-header panel-header-light">
+      <div class="dashboard-header">
+        <div>
+          <span class="eyebrow">Orders</span>
+          <h2 class="h3 fw-bold mb-1">Recent Orders</h2>
+          <p class="text-muted mb-0">Confirm or reject pending orders and track payment state.</p>
+        </div>
+      </div>
+    </div>
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Total</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td class="fw-semibold">{{ order.order_number }}</td>
+                <td>
+                  {% if order.status == 'pending' %}
+                    <span class="badge text-bg-warning rounded-pill">Pending</span>
+                  {% elif order.status == 'confirmed' %}
+                    <span class="badge text-bg-info rounded-pill">Confirmed</span>
+                  {% elif order.status == 'delivered' %}
+                    <span class="badge text-bg-success rounded-pill">Delivered</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary rounded-pill">{{ order.status|title }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if order.payment_status == 'paid' %}
+                    <span class="badge text-bg-success rounded-pill">Paid</span>
+                  {% elif order.payment_status == 'partial' %}
+                    <span class="badge text-bg-warning rounded-pill">Partial</span>
+                  {% else %}
+                    <span class="badge text-bg-danger rounded-pill">Pending</span>
+                  {% endif %}
+                </td>
+                <td>৳{{ order.total_amount|floatformat:2 }}</td>
+                <td>{{ order.order_date|date:'d M, Y' }}</td>
+                <td class="text-end">
+                  {% if order.status == 'pending' %}
+                    <a href="{% url 'dealers:confirm_order' order.id %}" class="btn btn-success btn-sm rounded-pill px-3">Confirm</a>
+                    <a href="{% url 'dealers:reject_order' order.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</a>
+                  {% else %}
+                    <span class="text-muted small">No pending action</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-bag"></i>
+        <div class="fw-semibold mb-1">No recent dealer orders</div>
+        <div>Orders from assigned sellers will appear here.</div>
+      </div>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

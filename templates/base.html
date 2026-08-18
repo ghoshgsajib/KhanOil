@@ -3,69 +3,477 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>KhanOil</title>
+    <title>Standard Vegetable Oil - Quality Edible Oil for Dealers & Shops</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
       :root {
         --bs-primary: #2563eb;
+        --bs-success: #10b981;
+        --bs-warning: #f59e0b;
+        --bs-danger: #ef4444;
         --accent-green: #10b981;
         --accent-orange: #f97316;
-        --app-bg: #f8fafc;
+        --app-bg: #f4f7fb;
+        --panel-bg: #ffffff;
+        --panel-border: rgba(15, 23, 42, 0.06);
+        --text-soft: #64748b;
+        --shadow-soft: 0 12px 30px rgba(15, 23, 42, 0.07);
       }
-      body { background: var(--app-bg); }
+      body {
+        background: linear-gradient(180deg, #f8fbff 0%, var(--app-bg) 100%);
+        color: #0f172a;
+      }
       .app-container { padding:30px 15px; }
       .navbar { border-bottom: 1px solid rgba(15,23,42,0.04); }
       .navbar-brand img { height:36px; }
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .eyebrow {
+        display: inline-block;
+        font-size: 11px;
+        letter-spacing: 0.14rem;
+        text-transform: uppercase;
+        color: #2563eb;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .page-title {
+        font-size: clamp(2rem, 2.5vw, 2.5rem);
+        font-weight: 800;
+        margin: 0;
+      }
+      .metric-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(248,250,252,0.95));
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+        box-shadow: var(--shadow-soft);
+        padding: 1rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+      .metric-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 1.35rem;
+        color: #fff;
+      }
+      .metric-primary .metric-icon { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+      .metric-success .metric-icon { background: linear-gradient(135deg, #10b981, #34d399); }
+      .metric-warning .metric-icon { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+      .metric-danger .metric-icon { background: linear-gradient(135deg, #ef4444, #f87171); }
+      .metric-label {
+        color: var(--text-soft);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08rem;
+        font-weight: 700;
+      }
+      .metric-value {
+        font-size: 1.55rem;
+        font-weight: 800;
+        line-height: 1.15;
+        margin-top: 0.15rem;
+      }
+      .panel-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+      }
+      .surface-card {
+        background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98));
+        border: 1px solid var(--panel-border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+      }
+      .surface-card-soft {
+        background: rgba(255,255,255,0.86);
+        border: 1px solid rgba(37, 99, 235, 0.08);
+        border-radius: 22px;
+        box-shadow: var(--shadow-soft);
+      }
+      .hero-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #0f6623 0%, #1b9b57 54%, #2fb869 100%);
+        color: #fff;
+        padding: 2rem;
+        box-shadow: 0 18px 40px rgba(15, 102, 35, 0.22);
+      }
+      .hero-card::before {
+        content: '';
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        right: -110px;
+        top: -110px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+      }
+      .hero-card > * {
+        position: relative;
+        z-index: 1;
+      }
+      .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 999px;
+        padding: 0.45rem 0.9rem;
+        background: rgba(255,255,255,0.16);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .section-stack {
+        display: grid;
+        gap: 1.25rem;
+      }
+      .icon-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        display: inline-grid;
+        place-items: center;
+        font-size: 1.45rem;
+        color: #fff;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
+      }
+      .info-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 999px;
+        padding: 0.42rem 0.8rem;
+        background: rgba(37, 99, 235, 0.08);
+        color: #1d4ed8;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .table-shell {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+      }
+      .table-shell .table {
+        margin-bottom: 0;
+      }
+      .table-shell .table thead th {
+        background: linear-gradient(180deg, #f8fafc, #eef4ff);
+        color: #334155;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        font-size: 0.82rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 2.25rem 1.5rem;
+        color: #64748b;
+      }
+      .empty-state i {
+        font-size: 2rem;
+        color: #94a3b8;
+        display: block;
+        margin-bottom: 0.75rem;
+      }
+      .form-shell {
+        background: rgba(255,255,255,0.98);
+        border: 1px solid var(--panel-border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+      }
+      .action-tile {
+        display: flex;
+        gap: 0.9rem;
+        align-items: flex-start;
+        padding: 1rem;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        height: 100%;
+      }
+      .action-tile i {
+        color: #2563eb;
+        font-size: 1.2rem;
+      }
+      .panel-header {
+        padding: 1.1rem 1.2rem;
+        border-bottom: 1px solid var(--panel-border);
+      }
+      .panel-header-primary {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        color: #fff;
+      }
+      .panel-header-light {
+        background: linear-gradient(180deg, #f8fafc, #eef4ff);
+      }
+      .panel-body { padding: 1.2rem; }
+      .nav-link i {
+        margin-right: 0.35rem;
+      }
+      .navbar-nav {
+        gap: 0.35rem;
+      }
+      .nav-pill {
+        border-radius: 16px;
+        padding: 0.55rem 1rem !important;
+        color: #0f172a !important;
+        background: rgba(37, 99, 235, 0.07);
+        border: 1px solid rgba(37, 99, 235, 0.10);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        font-weight: 600;
+      }
+      .nav-pill i {
+        color: #2563eb;
+        font-size: 0.95rem;
+      }
+      .nav-pill:hover {
+        background: #2563eb;
+        color: #fff !important;
+        border-color: #2563eb;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+      }
+      .nav-pill:hover i {
+        color: #fff;
+      }
+      .nav-soft {
+        color: #334155 !important;
+      }
+      .nav-soft:hover {
+        color: #2563eb !important;
+      }
+      .navbar-toggler {
+        border-radius: 14px;
+        border: 1px solid rgba(37, 99, 235, 0.15);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
+      }
+      .navbar-toggler:focus {
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+      }
+      .form-control, .form-select {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        min-height: 46px;
+        padding: 0.75rem 0.9rem;
+      }
+      .form-control:focus, .form-select:focus {
+        border-color: rgba(37, 99, 235, 0.8);
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+      }
+      .price-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .price-dealer {
+        background: rgba(37, 99, 235, 0.09);
+        color: #1d4ed8;
+      }
+      .price-seller {
+        background: rgba(16, 185, 129, 0.1);
+        color: #047857;
+      }
+      .product-thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+      }
+      footer {
+        background: linear-gradient(135deg, #081120, #0f172a 55%, #1d4ed8);
+        color: #fff !important;
+        border-top: none !important;
+        text-align: center;
+        padding: 1rem 1.25rem;
+        margin-top: 2rem;
+        box-shadow: 0 -12px 28px rgba(15, 23, 42, 0.16);
+        position: relative;
+        overflow: hidden;
+      }
+      .footer-line {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .footer-line i {
+        color: #93c5fd;
+        font-size: 1rem;
+      }
+      footer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0.04), transparent 35%, rgba(255,255,255,0.03));
+        pointer-events: none;
+      }
+      @media (max-width: 767px) {
+        .dashboard-header { align-items: flex-start; }
+        .hero-card {
+          padding: 1.5rem;
+          border-radius: 22px;
+        }
+        .navbar-collapse {
+          margin-top: 0.75rem;
+          padding: 0.75rem;
+          border-radius: 18px;
+          background: #fff;
+          border: 1px solid rgba(15, 23, 42, 0.06);
+          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+          max-height: 70vh;
+          overflow-y: auto;
+        }
+        .navbar-nav {
+          width: 100%;
+        }
+        .nav-item {
+          width: 100%;
+        }
+        .nav-pill {
+          width: 100%;
+          justify-content: flex-start;
+        }
+        .dropdown-menu-end {
+          width: 100%;
+        }
+        .navbar-brand span {
+          font-size: 0.95rem;
+        }
+      }
     </style>
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="/">
-          <img src="/static/img/logo-120.png" alt="KhanOil" onerror="this.style.display='none'">
-          <span class="ms-2 fw-bold text-primary">KhanOil</span>
+          <img src="/media/products/images/company_LOGO.jpeg" alt="Standard Vegetable Oil" style="height:40px; border-radius:50%;" onerror="this.style.display='none'">
+          <span class="ms-2 fw-bold text-primary">🍶 {{ company.company_name|default:'Standard Vegetable Oil' }}</span>
         </a>
+
+        {% if user.is_authenticated and user.profile.role %}
+          <span class="badge rounded-pill text-bg-primary ms-2 px-3 py-2 align-self-center text-uppercase">{{ user.profile.role }}</span>
+        {% endif %}
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item me-3">
-              <a class="nav-link" href="javascript:void(0)" onclick="(function(){ try { if (window.history.length > 1) { window.history.back(); return; } if (document.referrer) { window.location.href = document.referrer; return; } window.location.href = '/'; } catch(e){ window.location.href = '/'; } })();">← Back</a>
-            </li>
-
-            {% block nav_extras %}{% endblock %}
-
+          <ul class="navbar-nav ms-auto align-items-lg-center">
             {% if user.is_authenticated %}
-              <li class="nav-item dropdown">
+              <li class="nav-item me-2">
+                <a class="nav-link nav-pill" href="{% url 'home' %}"><i class="bi bi-house-door"></i>Home</a>
+              </li>
+              <li class="nav-item me-2">
+                <a class="nav-link nav-pill" href="{% url 'products_catalog' %}"><i class="bi bi-grid"></i>Main Page</a>
+              </li>
+              <li class="nav-item me-2">
+                <a class="nav-link nav-pill" href="javascript:void(0)" onclick="(function(){ try { if (window.history.length > 1) { window.history.back(); return; } if (document.referrer) { window.location.href = document.referrer; return; } window.location.href = '/'; } catch(e){ window.location.href = '/'; } })();"><i class="bi bi-arrow-left"></i>Back</a>
+              </li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'about' %}"><i class="bi bi-info-circle"></i>About</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'contact' %}"><i class="bi bi-telephone"></i>Contact</a></li>
+
+              {% block nav_extras %}{% endblock %}
+
+              {% with profile=user.profile %}
+                {% if profile.role == 'admin' %}
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:admin_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_products' %}"><i class="bi bi-box-seam"></i>Products</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_sales' %}"><i class="bi bi-graph-up-arrow"></i>Sales</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_users' %}"><i class="bi bi-people"></i>Users</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_revenue' %}"><i class="bi bi-cash-coin"></i>Revenue</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_locations' %}"><i class="bi bi-geo-alt"></i>Locations</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_payments' %}"><i class="bi bi-wallet2"></i>Payments</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_reports' %}"><i class="bi bi-file-earmark-text"></i>Reports</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_settings' %}"><i class="bi bi-gear"></i>Settings</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_stock' %}"><i class="bi bi-box2-heart"></i>Stock</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_product_requests' %}"><i class="bi bi-inbox"></i>Requests</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_notifications' %}"><i class="bi bi-bell"></i>Notifications</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'admin_profile' %}"><i class="bi bi-person-circle"></i>Profile</a></li>
+                {% elif profile.role == 'dealer' %}
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealer_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:product_list' %}"><i class="bi bi-box-seam"></i>Products</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:orders' %}"><i class="bi bi-bag-check"></i>Orders</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:stock_list' %}"><i class="bi bi-box2-heart"></i>Stock</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'inventory:invoice_list' %}"><i class="bi bi-receipt"></i>Invoices</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:sales_officers' %}"><i class="bi bi-people"></i>Sellers</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'dealers:pending_sellers' %}"><i class="bi bi-inbox"></i>Requests</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'inventory:invoice_list' %}"><i class="bi bi-wallet2"></i>Payments</a></li>
+                {% elif profile.role == 'seller' %}
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'seller_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:product_list' %}"><i class="bi bi-box-seam"></i>Products</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:dashboard' %}"><i class="bi bi-bag-check"></i>Orders</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:create_shop' %}"><i class="bi bi-shop"></i>Shop</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:dealer_stock' %}"><i class="bi bi-box2-heart"></i>Dealer Stock</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'inventory:invoice_list' %}"><i class="bi bi-receipt"></i>Invoices</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:dealer_requests' %}"><i class="bi bi-inbox"></i>Requests</a></li>
+                  <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'sellers:profile' %}"><i class="bi bi-person-circle"></i>Profile</a></li>
+                {% endif %}
+              {% endwith %}
+              <li class="nav-item dropdown ms-2">
                 <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ user.username }}</a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
-                  {% if user.is_staff %}<li><a class="dropdown-item" href="/admin/">Admin</a></li>{% endif %}
-                  <li><a class="dropdown-item" href="/accounts/logout/">Log out</a></li>
+                  {% if user.is_staff or user.profile.role == 'admin' %}
+                    <li><a class="dropdown-item" href="{% url 'admin_profile' %}">Profile</a></li>
+                    <li><a class="dropdown-item" href="/admin/">Admin</a></li>
+                  {% elif user.profile.role == 'dealer' %}
+                    <li><a class="dropdown-item" href="{% url 'dealer_dashboard' %}">Profile</a></li>
+                  {% elif user.profile.role == 'seller' %}
+                    <li><a class="dropdown-item" href="{% url 'sellers:profile' %}">Profile</a></li>
+                  {% endif %}
+                  <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Log out</a></li>
                 </ul>
               </li>
               <li class="nav-item dropdown ms-2">
                 <a class="nav-link dropdown-toggle" href="#" id="quickMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="quickMenu">
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}">Products</a></li>
-                  {% if request.user.dealer %}
-                    <li><a class="dropdown-item" href="{% url 'dealers:public_profile' request.user.dealer.id %}">My Dealer Profile</a></li>
+                  {% if user.profile.role == 'dealer' %}
+                    <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}">Products</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dealers:orders' %}">Orders</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dealers:sales_officers' %}">Sellers</a></li>
+                  {% elif user.profile.role == 'seller' %}
+                    <li><a class="dropdown-item" href="{% url 'sellers:product_list' %}">Products</a></li>
+                    <li><a class="dropdown-item" href="{% url 'sellers:create_shop' %}">Shop</a></li>
+                    <li><a class="dropdown-item" href="{% url 'sellers:dealer_requests' %}">Requests</a></li>
                   {% endif %}
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#order">Order via Seller</a></li>
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#receive">Receive from Seller</a></li>
-                  <li><a class="dropdown-item" href="{% url 'dealers:product_list' %}#request">Request Stock Update</a></li>
                   <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item ajax-modal" href="{% url 'dealers:quick_stats' %}">Manage / Quick stats</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="/accounts/logout/">Log out</a></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Log out</a></li>
                 </ul>
               </li>
             {% else %}
-              <li class="nav-item"><a class="nav-link" href="/accounts/login/">Log in</a></li>
-              <li class="nav-item"><a class="nav-link" href="/accounts/signup/">Sign up</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'home' %}"><i class="bi bi-house-door"></i>Home</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'products_catalog' %}"><i class="bi bi-grid"></i>Products</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'about' %}"><i class="bi bi-info-circle"></i>About</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'contact' %}"><i class="bi bi-telephone"></i>Contact</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill nav-soft" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i>Log in</a></li>
+              <li class="nav-item"><a class="nav-link nav-pill" href="{% url 'accounts:signup' %}"><i class="bi bi-person-plus"></i>Sign up</a></li>
             {% endif %}
           </ul>
         </div>
@@ -89,7 +497,10 @@
       </main>
 
       <footer class="text-center text-muted py-3 mt-4" style="font-size:0.95rem; border-top:1px solid rgba(0,0,0,0.08);">
-        <div>© 2026 Sajib GHosh .KhanOil Industry . All rights reserved.</div>
+        <div class="footer-line text-white-50">
+          <i class="bi bi-droplet-half" aria-hidden="true"></i>
+          <span>{{ company.footer_text|default:'© 2026 Standard Vegetable Oil. All rights reserved.' }}</span>
+        </div>
       </footer>
     </div>
 

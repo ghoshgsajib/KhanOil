@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Unpaid Invoices - Standard Vegetable Oil{% endblock %}
+
+{% block content %}
+<div class="section-stack">
+  <section class="hero-card">
+    <span class="hero-chip"><i class="bi bi-exclamation-triangle"></i> Payment attention</span>
+    <h1 class="display-6 fw-bold mt-3 mb-2">Unpaid Invoices</h1>
+    <p class="text-white-50 mb-0">
+      Review unpaid and partially paid invoices, spot overdue rows quickly, and move to the invoice details for payment action.
+    </p>
+  </section>
+
+  <section class="row g-3">
+    <div class="col-md-4">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="metric-label">Total Unpaid</div>
+          <div class="metric-value">৳{{ total_unpaid|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-receipt-cutoff"></i></div>
+        <div>
+          <div class="metric-label">Unpaid Invoices</div>
+          <div class="metric-value">{{ invoices|length }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-alarm"></i></div>
+        <div>
+          <div class="metric-label">Overdue</div>
+          <div class="metric-value">{{ overdue_count }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if overdue_invoices %}
+    <section class="surface-card p-4 border border-danger-subtle">
+      <div class="d-flex align-items-start gap-3">
+        <span class="icon-badge" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="bi bi-bell-fill"></i></span>
+        <div>
+          <h2 class="h4 fw-bold mb-2">Overdue payment alert</h2>
+          <p class="text-muted mb-3">You have <strong>{{ overdue_count }}</strong> overdue invoice(s) that need attention.</p>
+          <div class="section-stack">
+            {% for invoice in overdue_invoices %}
+              <div class="surface-card-soft p-3">
+                <div class="fw-semibold">{{ invoice.invoice_number }}</div>
+                <div class="small text-muted">Due: {{ invoice.due_date|date:"d M, Y" }}</div>
+                <div class="small text-danger">Balance: ৳{{ invoice.balance_due|floatformat:2 }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="table-shell">
+    <div class="panel-header panel-header-light d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <span class="eyebrow">Outstanding ledger</span>
+        <h2 class="h3 fw-bold mb-1">Invoice Due List</h2>
+        <p class="text-muted mb-0">Live due balances from the current invoice records.</p>
+      </div>
+      <a href="{% url 'inventory:invoice_list' %}" class="btn btn-outline-secondary rounded-pill">
+        <i class="bi bi-arrow-left me-2"></i>All Invoices
+      </a>
+    </div>
+
+    {% if invoices %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Date</th>
+              <th>Due Date</th>
+              <th>Product</th>
+              <th>Total</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for invoice in invoices %}
+              <tr{% if invoice.is_overdue %} class="table-danger-subtle"{% endif %}>
+                <td class="fw-semibold">{{ invoice.invoice_number }}</td>
+                <td>{{ invoice.issue_date|date:"d M, Y" }}</td>
+                <td>
+                  {{ invoice.due_date|date:"d M, Y" }}
+                  {% if invoice.is_overdue %}
+                    <div class="small text-danger">Overdue</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="fw-semibold">{{ invoice.product.name }}</div>
+                  <div class="small text-muted">{{ invoice.quantity }} {{ invoice.product.unit }}</div>
+                </td>
+                <td>৳{{ invoice.total_amount|floatformat:2 }}</td>
+                <td>৳{{ invoice.amount_paid|floatformat:2 }}</td>
+                <td><span class="badge text-bg-danger rounded-pill">৳{{ invoice.balance_due|floatformat:2 }}</span></td>
+                <td>
+                  {% if invoice.payment_status == 'partial' %}
+                    <span class="badge text-bg-warning rounded-pill">Partial</span>
+                  {% else %}
+                    <span class="badge text-bg-danger rounded-pill">Unpaid</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-check2-circle"></i>
+        <div class="fw-semibold mb-1">No unpaid invoices</div>
+        <div>All current invoices are paid or there are no invoice records yet.</div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

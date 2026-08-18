@@ -7,6 +7,8 @@ app_name = 'dealers'
 
 urlpatterns = [
     path('signup/', views_public.dealer_signup, name='signup'),
+    path('request-dealership/', views_public.request_dealership, name='request_dealership'),
+    path('request-submitted/', views_public.request_submitted, name='request_submitted'),
     path('dashboard/', views.dealer_dashboard, name='dashboard'),
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('products/', views.dealer_products, name='product_list'),
@@ -20,6 +22,7 @@ urlpatterns = [
     path('seller/<int:seller_id>/orders/', views.seller_orders, name='seller_orders'),
     path('seller/<int:seller_id>/', views.seller_detail, name='seller_detail'),
     path('orders/', views.dealer_orders, name='orders'),
+    path('stock/', views_public.stock_list, name='stock_list'),
     path('confirm-order/<int:order_id>/', views.confirm_order, name='confirm_order'),
     path('reject-order/<int:order_id>/', views.reject_order, name='reject_order'),
     # Seller regional approvals

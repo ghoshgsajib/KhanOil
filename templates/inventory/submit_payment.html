@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <section class="hero-card h-100">
+      <span class="hero-chip"><i class="bi bi-wallet2"></i> Payment form</span>
+      <h1 class="display-6 fw-bold mt-3 mb-2">Submit Payment</h1>
+      <p class="text-white-50 mb-4">
+        Pay against the selected invoice and keep a clear reference for approval and reconciliation.
+      </p>
+
+      <div class="surface-card-soft p-4 text-dark">
+        <div class="small text-uppercase text-muted mb-2">Invoice Summary</div>
+        <div class="d-flex justify-content-between mb-2"><span>Invoice</span><strong>{{ invoice.invoice_number }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Product</span><strong>{{ invoice.product.name }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Total</span><strong>৳{{ invoice.total_amount|floatformat:2 }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span>Paid</span><strong>৳{{ invoice.amount_paid|floatformat:2 }}</strong></div>
+        <div class="d-flex justify-content-between"><span>Remaining Due</span><strong class="text-danger">৳{{ remaining_due|floatformat:2 }}</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="form-shell p-4 p-lg-5 h-100">
+      <div class="dashboard-header mb-4">
+        <div>
+          <span class="eyebrow">Payment details</span>
+          <h2 class="h2 fw-bold mb-1">Enter payment information</h2>
+          <p class="text-muted mb-0">Choose a method, enter the amount, and add a useful reference.</p>
+        </div>
+        <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-outline-secondary rounded-pill">
+          <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+      </div>
+
+      <form method="post" class="section-stack">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Payment method</label>
+            <select name="payment_method" class="form-select" required>
+              <option value="">Select a method</option>
+              {% for value, label in payment_methods %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Amount</label>
+            <input type="number" step="0.01" min="0.01" max="{{ remaining_due }}" name="amount" class="form-control" required placeholder="0.00">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Reference / Transaction ID</label>
+            <input type="text" name="reference" class="form-control" placeholder="Example: BKASH-12345 or BANK-REF-9876">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Notes</label>
+            <textarea name="notes" rows="4" class="form-control" placeholder="Optional message for admin or dealer approval"></textarea>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="action-tile h-100">
+              <i class="bi bi-check2-square"></i>
+              <div>
+                <div class="fw-semibold">Helpful tip</div>
+                <div class="small text-muted">Use the exact mobile banking or bank transfer reference to speed up approval.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="action-tile h-100">
+              <i class="bi bi-shield-check"></i>
+              <div>
+                <div class="fw-semibold">Validation</div>
+                <div class="small text-muted">The amount cannot be higher than the remaining due balance.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-2">
+          <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-send-check me-2"></i>Submit Payment
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

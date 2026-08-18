@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block title %}Login - Standard Vegetable Oil{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+    <div class="login-grid">
+        <div class="login-hero">
+            <div class="login-badge">
+                <i class="bi bi-droplet-half"></i>
+                <span>Simple sign in</span>
+            </div>
+            <h1>Welcome back</h1>
+            <p>Sign in with your email or username to continue your dealer or seller account.</p>
+
+            <div class="login-highlights">
+                <div class="login-highlight">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Use the same account every time</span>
+                </div>
+                <div class="login-highlight">
+                    <i class="bi bi-lightning-charge"></i>
+                    <span>Quick access to your dashboard</span>
+                </div>
+                <div class="login-highlight">
+                    <i class="bi bi-people"></i>
+                    <span>Works for dealer and seller users</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-card card border-0">
+            <div class="card-body p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="login-icon"><i class="bi bi-box-arrow-in-right"></i></div>
+                    <h2 class="card-title mb-2">Sign in</h2>
+                    <p class="text-muted mb-0">Enter your login details below</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                        <div class="input-group login-input-group">
+                            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                            {{ form.email }}
+                        </div>
+                        <small class="text-muted d-block mt-1">Use the email or username you registered with.</small>
+                        {% if form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.password.label }}</label>
+                        <div class="input-group login-input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            {{ form.password }}
+                        </div>
+                        <small class="text-muted d-block mt-1">Type the password for this account.</small>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <div class="form-check login-check">
+                            {{ form.remember_me }}
+                            <label class="form-check-label">{{ form.remember_me.label }}</label>
+                        </div>
+                        <span class="text-muted small"><i class="bi bi-shield-lock me-1"></i>Protected login</span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-login btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </button>
+                    </div>
+
+                    <div class="login-footer mt-4">
+                        <span>Need an account?</span>
+                        <a href="{% url 'accounts:signup' %}">Sign up here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-shell {
+        padding: 2rem 0 3rem;
+    }
+    .login-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 1.5rem;
+        align-items: stretch;
+    }
+    .login-hero,
+    .login-card {
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+    .login-hero {
+        background: linear-gradient(135deg, #0f6623 0%, #1b9b57 50%, #2fb869 100%);
+        color: #fff;
+        padding: 2.25rem;
+        position: relative;
+    }
+    .login-hero::before {
+        content: '';
+        position: absolute;
+        inset: auto -120px -120px auto;
+        width: 260px;
+        height: 260px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+    .login-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .login-hero h1 {
+        font-size: clamp(2rem, 3vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+    .login-hero p {
+        max-width: 26rem;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 1.02rem;
+        margin-bottom: 1.5rem;
+    }
+    .login-highlights {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+    .login-highlight {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(4px);
+    }
+    .login-highlight i {
+        font-size: 1.1rem;
+        color: #d1fae5;
+    }
+    .login-card {
+        background: rgba(255, 255, 255, 0.98);
+    }
+    .login-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1rem;
+        color: #fff;
+        font-size: 1.7rem;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    }
+    .card-title {
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .login-input-group .input-group-text {
+        background: #eff6ff;
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        color: #2563eb;
+        min-width: 48px;
+        justify-content: center;
+    }
+    .login-input-group .form-control {
+        border-left: 0;
+    }
+    .login-input-group .form-control:focus {
+        box-shadow: none;
+        border-color: rgba(37, 99, 235, 0.45);
+    }
+    .login-input-group .form-control,
+    .login-input-group .form-control:focus {
+        border-radius: 0 14px 14px 0;
+    }
+    .login-input-group .input-group-text {
+        border-radius: 14px 0 0 14px;
+    }
+    .login-check .form-check-input:checked {
+        background-color: #2563eb;
+        border-color: #2563eb;
+    }
+    .btn-login {
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 14px 28px rgba(37, 99, 235, 0.24);
+    }
+    .btn-login:hover {
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 16px 32px rgba(37, 99, 235, 0.3);
+    }
+    .login-footer {
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+    .login-footer a {
+        color: #2563eb;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    @media (max-width: 991px) {
+        .login-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const formElements = document.querySelectorAll('.login-input-group input[type="text"], .login-input-group input[type="email"], .login-input-group input[type="password"]');
+    formElements.forEach(function(element) {
+        element.classList.add('form-control');
+    });
+});
+</script>
+{% endblock %}

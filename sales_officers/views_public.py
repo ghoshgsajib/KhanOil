@@ -1,4 +1,4 @@
-﻿from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User
@@ -9,9 +9,11 @@ from dealers.models import Dealer
 from accounts.models import Profile
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from django.db.models import Count, Q
-from products.models import ProductPackage
+from django.db.models import Count, Q, Sum
+from products.models import ProductPackage, Category
 from orders.models import Order
+from stock.models import StockEntry
+from location.models import Division, District, Area
 
 
 def home(request):
@@ -88,10 +90,41 @@ def seller_signup(request):
         'dealers': dealers,
     })
 
+@login_required
+def seller_profile(request):
+    sales_officer = getattr(request.user, 'salesofficer', None)
+    if not sales_officer or getattr(getattr(request.user, 'profile', None), 'role', None) != 'seller':
+        return HttpResponse('This profile is only available to sellers.', status=403)
+    return render(request, 'sellers/profile.html', {'sales_officer': sales_officer})
+
+
+@login_required
+def seller_profile_edit(request):
+    sales_officer = getattr(request.user, 'salesofficer', None)
+    if not sales_officer or getattr(getattr(request.user, 'profile', None), 'role', None) != 'seller':
+        return HttpResponse('This profile is only available to sellers.', status=403)
+    if request.method == 'POST':
+        sales_officer.name = request.POST.get('name', '').strip()
+        sales_officer.phone = request.POST.get('phone', '').strip()
+        sales_officer.address = request.POST.get('address', '').strip()
+        sales_officer.save(update_fields=['name', 'phone', 'address'])
+        messages.success(request, 'Profile updated successfully.')
+        return redirect('sellers:profile')
+    return render(request, 'sellers/edit_profile.html', {
+        'sales_officer': sales_officer,
+        'divisions': Division.objects.order_by('name'),
+        'districts': District.objects.order_by('name'),
+        'areas': Area.objects.order_by('name'),
+    })
 
 @login_required
 def seller_dashboard(request):
     """Seller dashboard (minimal implementation)."""
+    profile = getattr(request.user, 'profile', None)
+    if not profile or profile.role != 'seller':
+        messages.error(request, 'This dashboard is only available to sellers.')
+        return HttpResponse('This dashboard is only available to sellers.', status=403)
+
     sales_officer = getattr(request.user, 'salesofficer', None)
     if not sales_officer:
         return HttpResponse('Seller dashboard is available only for seller accounts.', status=403)
@@ -190,11 +223,29 @@ def product_list(request):
     if not sales_officer:
         return HttpResponse('Seller product list is available only for seller accounts.', status=403)
 
-    # show only product packages available (active) - dealer-specific filtering will be applied in product_order
-    products = ProductPackage.objects.filter(is_active=True).select_related('product').order_by('product__name', 'size')
+    selected_category = request.GET.get('category', 'all')
+    products = ProductPackage.objects.filter(is_active=True).select_related('product', 'product__category').order_by('product__name', 'size')
+    if selected_category and selected_category.lower() != 'all':
+        products = products.filter(product__category__code=Category.normalize_code(selected_category))
+
+    category_tabs = [
+        {'slug': 'all', 'label': 'ALL'},
+        {'slug': 'chal', 'label': '🍚 CHAL'},
+        {'slug': 'dal', 'label': '🫘 DAL'},
+        {'slug': 'oil', 'label': '🛢️ OIL'},
+        {'slug': 'others', 'label': '📦 OTHERS'},
+    ]
+
+    role = request.user.profile.role if hasattr(request.user, 'profile') else 'seller'
+    for product in products:
+        product.display_price = product.get_price_for_role(role)
+        product.price_label = 'Seller Price'
+        product.category_icon = product.product.category.icon if product.product.category else '📦'
     return render(request, 'sellers/product_list.html', {
         'sales_officer': sales_officer,
         'products': products,
+        'category_tabs': category_tabs,
+        'selected_category': selected_category,
     })
 
 
@@ -316,6 +367,28 @@ def shop_orders(request, shop_id):
 # Sellers should be able to view ProductRequest entries created by their Dealer
 # and mark them fulfilled (which will update dealer stock).
 # ---------------------------------------------------------------------------
+
+@login_required
+def dealer_stock(request):
+    """Show the current seller's dealer stock and availability for order decisions."""
+    sales_officer = getattr(request.user, 'salesofficer', None)
+    if not sales_officer:
+        return HttpResponse('Only sellers can view dealer stock.', status=403)
+
+    dealer = getattr(sales_officer, 'dealer', None)
+    stock_entries = []
+    total_available = 0
+    if dealer:
+        stock_entries = StockEntry.objects.filter(dealer=dealer).select_related('package', 'warehouse', 'package__product').order_by('package__product__name')
+        total_available = stock_entries.aggregate(total=Sum('quantity_cartons'))['total'] or 0
+
+    return render(request, 'sellers/dealer_stock.html', {
+        'sales_officer': sales_officer,
+        'dealer': dealer,
+        'stock_entries': stock_entries,
+        'total_available': total_available,
+    })
+
 
 @login_required
 def dealer_requests(request):

@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% block title %}Select Signup Role - Standard Vegetable Oil{% endblock %}
+
+{% block content %}
+<div class="signup-shell">
+    <div class="signup-grid">
+        <div class="signup-hero">
+            <div class="signup-badge">
+                <i class="bi bi-person-plus"></i>
+                <span>Start your journey</span>
+            </div>
+            <h1>Create your business account</h1>
+            <p>Choose the role that fits your work. Dealers handle wholesale business, while sellers handle shop sales and stock requests.</p>
+
+            <div class="signup-points">
+                <div class="signup-point"><i class="bi bi-check2-circle"></i><span>Easy steps to follow</span></div>
+                <div class="signup-point"><i class="bi bi-shield-check"></i><span>Dealer approval when needed</span></div>
+                <div class="signup-point"><i class="bi bi-graph-up-arrow"></i><span>Separate dashboards for each role</span></div>
+            </div>
+        </div>
+
+        <div class="signup-card card border-0">
+            <div class="card-body p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="signup-icon"><i class="bi bi-card-checklist"></i></div>
+                    <h2 class="card-title mb-2">Choose your role</h2>
+                    <p class="text-muted mb-0">Select the option that matches your business</p>
+                </div>
+
+                <form method="post" id="roleForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="role" id="roleInput" value="dealer">
+
+                    <div class="role-grid">
+                        <button type="submit" class="role-card active-role" data-role="dealer" onclick="document.getElementById('roleInput').value='dealer';">
+                            <div class="role-top">
+                                <div class="role-icon-wrap dealer">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <span class="role-pill">Wholesale</span>
+                            </div>
+                            <h3>Dealer</h3>
+                            <p>Best for wholesale owners. Admin approval is required before the account becomes active.</p>
+                            <span class="role-action">Continue as Dealer <i class="bi bi-arrow-right"></i></span>
+                        </button>
+
+                        <button type="submit" class="role-card" data-role="seller" onclick="document.getElementById('roleInput').value='seller';">
+                            <div class="role-top">
+                                <div class="role-icon-wrap seller">
+                                    <i class="bi bi-shop"></i>
+                                </div>
+                                <span class="role-pill subtle">Retail</span>
+                            </div>
+                            <h3>Seller</h3>
+                            <p>Best for retail shops. You can request stock and manage sales after signup.</p>
+                            <span class="role-action">Continue as Seller <i class="bi bi-arrow-right"></i></span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="signup-footer">
+                    <span>Already have an account?</span>
+                    <a href="{% url 'accounts:login' %}">Login here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .signup-shell {
+        padding: 2rem 0 3rem;
+    }
+    .signup-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 1.5rem;
+        align-items: stretch;
+    }
+    .signup-hero,
+    .signup-card {
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+    .signup-hero {
+        background: linear-gradient(135deg, #0f6623 0%, #1b9b57 50%, #2fb869 100%);
+        color: #fff;
+        padding: 2.25rem;
+        position: relative;
+    }
+    .signup-hero::before {
+        content: '';
+        position: absolute;
+        inset: auto -120px -120px auto;
+        width: 260px;
+        height: 260px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+    .signup-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .signup-hero h1 {
+        font-size: clamp(2rem, 3vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+    .signup-hero p {
+        max-width: 28rem;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 1.02rem;
+        margin-bottom: 1.5rem;
+    }
+    .signup-points {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+    .signup-point {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(4px);
+    }
+    .signup-point i {
+        font-size: 1.1rem;
+        color: #d1fae5;
+    }
+    .signup-card {
+        background: rgba(255, 255, 255, 0.98);
+    }
+    .signup-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1rem;
+        color: #fff;
+        font-size: 1.7rem;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    }
+    .card-title {
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .role-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .role-card {
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 22px;
+        padding: 1.25rem;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        text-align: left;
+        width: 100%;
+        transition: all 0.22s ease;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+        color: #0f172a;
+    }
+    .role-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+    }
+    .active-role {
+        border-color: rgba(37, 99, 235, 0.25);
+        background: linear-gradient(180deg, #eff6ff, #ffffff);
+        box-shadow: 0 18px 36px rgba(37, 99, 235, 0.14);
+    }
+    .role-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    .role-icon-wrap {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 1.5rem;
+    }
+    .role-icon-wrap.dealer {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+    .role-icon-wrap.seller {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.1);
+        color: #1d4ed8;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    .role-pill.subtle {
+        background: rgba(16, 185, 129, 0.1);
+        color: #047857;
+    }
+    .role-card h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 0.45rem;
+    }
+    .role-card p {
+        color: #64748b;
+        margin-bottom: 1rem;
+        line-height: 1.65;
+    }
+    .role-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .signup-footer {
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-top: 1.5rem;
+    }
+    .signup-footer a {
+        color: #2563eb;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .signup-footer a:hover {
+        text-decoration: underline;
+    }
+    @media (max-width: 991px) {
+        .signup-grid,
+        .role-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = document.querySelectorAll('.role-card');
+        cards.forEach(function (card) {
+            card.addEventListener('click', function () {
+                const role = this.dataset.role;
+                document.getElementById('roleInput').value = role;
+                cards.forEach(function (item) {
+                    item.classList.toggle('active-role', item === card);
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

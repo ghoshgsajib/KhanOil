@@ -1,36 +1,112 @@
 {% extends 'base.html' %}
+
 {% block content %}
-  <h1>Invoices</h1>
-  <table>
-    <thead>
-      <tr>
-        <th>Order</th>
-        <th>Shop</th>
-        <th>Sales Officer</th>
-        <th>Total</th>
-        <th>Paid</th>
-        <th>Due</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for order in orders %}
-        <tr>
-          <td>{{ order.order_number }}</td>
-          <td>{{ order.shop.name }}</td>
-          <td>{{ order.sales_officer.name }}</td>
-          <td>{{ order.total_amount }}</td>
-          <td>{{ order.amount_paid }}</td>
-          <td>{{ order.due_amount }}</td>
-          <td>
-            <a href="{% url 'orders:invoice_detail' order.pk %}">View</a>
-            |
-            <a href="{% url 'orders:invoice_pdf' order.pk %}">PDF</a>
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="7">No invoices found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="section-stack">
+  <section class="hero-card">
+    <span class="hero-chip"><i class="bi bi-receipt-cutoff"></i> Invoice overview</span>
+    <h1 class="display-6 fw-bold mt-3 mb-2">Order Invoices</h1>
+    <p class="text-white-50 mb-0">
+      Review shop-wise invoice totals, paid amounts, due balances, and open each invoice quickly.
+    </p>
+  </section>
+
+  <section class="row g-3">
+    <div class="col-md-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-file-earmark-text"></i></div>
+        <div>
+          <div class="metric-label">Invoices</div>
+          <div class="metric-value">{{ orders|length }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
+        <div>
+          <div class="metric-label">Invoice Rows</div>
+          <div class="metric-value">{{ orders|length }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-wallet2"></i></div>
+        <div>
+          <div class="metric-label">Due Records</div>
+          <div class="metric-value">{{ orders|length }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-shop"></i></div>
+        <div>
+          <div class="metric-label">Shops</div>
+          <div class="metric-value">{{ orders|length }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-shell">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="eyebrow">Invoice records</span>
+        <h2 class="h3 fw-bold mb-1">Shop Invoice List</h2>
+        <p class="text-muted mb-0">All invoice rows use the live order totals from the database.</p>
+      </div>
+    </div>
+
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Shop</th>
+              <th>Sales Officer</th>
+              <th>Total</th>
+              <th>Paid</th>
+              <th>Due</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td class="fw-semibold">{{ order.order_number }}</td>
+                <td>{{ order.shop.name }}</td>
+                <td>{{ order.sales_officer.name }}</td>
+                <td>৳{{ order.total_amount|floatformat:2 }}</td>
+                <td>
+                  <span class="badge text-bg-success rounded-pill">৳{{ order.amount_paid|floatformat:2 }}</span>
+                </td>
+                <td>
+                  {% if order.due_amount > 0 %}
+                    <span class="badge text-bg-danger rounded-pill">৳{{ order.due_amount|floatformat:2 }}</span>
+                  {% else %}
+                    <span class="badge text-bg-success rounded-pill">Cleared</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-2">
+                    <a href="{% url 'orders:invoice_detail' order.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                    <a href="{% url 'orders:invoice_pdf' order.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill">PDF</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-receipt"></i>
+        <div class="fw-semibold mb-1">No invoices found</div>
+        <div>When orders are created, invoice rows will appear here.</div>
+      </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

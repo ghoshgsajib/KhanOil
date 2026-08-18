@@ -1,20 +1,34 @@
-from django.urls import include, path
+from django.urls import path
 from django.contrib.auth.views import LogoutView
-from .views_public import signup, role_dashboard
-
-class CustomLogoutView(LogoutView):
-    http_method_names = ['get', 'post', 'options']
-    next_page = '/'
-
-    def get(self, request, *args, **kwargs):
-        return self.post(request, *args, **kwargs)
+from .views_public import (
+    home, 
+    signup_role_select, 
+    signup_dealer, 
+    signup_seller, 
+    signup_success,
+    login_view, 
+    logout_view,
+    get_districts,
+    get_areas
+)
 
 app_name = 'accounts'
 
 urlpatterns = [
-    path('profile/', role_dashboard, name='profile'),
-    path('dashboard/', role_dashboard, name='dashboard'),
-    path('signup/', signup, name='signup'),
-    path('logout/', CustomLogoutView.as_view(), name='logout'),
-    path('', include('django.contrib.auth.urls')),
+    # Home
+    path('', home, name='home'),
+    
+    # Authentication
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    
+    # Signup flow
+    path('signup/', signup_role_select, name='signup'),
+    path('signup/dealer/', signup_dealer, name='signup_dealer'),
+    path('signup/seller/', signup_seller, name='signup_seller'),
+    path('signup/success/', signup_success, name='signup_success'),
+    
+    # AJAX endpoints for location selection
+    path('api/districts/<int:division_id>/', get_districts, name='get_districts'),
+    path('api/areas/<int:district_id>/', get_areas, name='get_areas'),
 ]

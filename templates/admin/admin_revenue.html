@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Collection overview</span>
+      <h2 class="page-title mb-1">{{ section_title }}</h2>
+      <p class="text-muted mb-0">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="metric-label">Total Revenue</div>
+          <div class="metric-value">৳{{ total_revenue|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-wallet2"></i></div>
+        <div>
+          <div class="metric-label">Collected</div>
+          <div class="metric-value">৳{{ paid_value|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+          <div class="metric-label">Pending</div>
+          <div class="metric-value">৳{{ pending_collections|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-receipt"></i></div>
+        <div>
+          <div class="metric-label">Orders in Scope</div>
+          <div class="metric-value">{{ order_count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Leaders</span>
+        <h3 class="mb-0">Top Dealers</h3>
+      </div>
+    </div>
+    <div class="panel-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Dealer</th>
+              <th>Orders</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dealer in by_dealer %}
+            <tr>
+              <td>{{ dealer.name }}</td>
+              <td>{{ dealer.total_orders }}</td>
+              <td>৳{{ dealer.total_sales|default:0|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">No revenue data yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">{{ section_title|default:'Products' }}</h1>
+      <p class="text-muted mb-0">{{ subtitle|default:'Browse products by category and role-based pricing.' }}</p>
+    </div>
+  </div>
+
+  <div class="mb-4 d-flex flex-wrap gap-2">
+    {% for tab in category_tabs %}
+      <a href="?category={{ tab.slug }}" class="btn btn-sm {% if selected_category == tab.slug %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        {{ tab.label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if products %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+      {% for product in products %}
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="position-relative" style="height:220px;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-height:200px;max-width:100%;object-fit:contain;">
+              {% else %}
+                <img src="/media/products/images/placeholder.png" alt="{{ product.name }}" style="max-height:140px;max-width:60%;object-fit:contain;opacity:0.6;">
+              {% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="mb-2 text-muted small">
+                {% if product.category %}{{ product.category.icon|default:'📦' }} {{ product.category.name|default:'OTHERS' }}{% endif %}
+              </div>
+              <h5 class="card-title mb-2">{{ product.name }}</h5>
+              <p class="mb-2 text-muted small">{{ product.description|default:'High-quality product from our category list.' }}</p>
+              <div class="mt-auto">
+                <div class="fw-bold text-primary mb-2">{{ product.price_label }}: ৳{{ product.display_price|default:'0' }}</div>
+                <div class="d-flex gap-2">
+                  <a href="{% url 'product_detail' product.slug %}" class="btn btn-sm btn-primary">View details</a>
+                  {% if user.is_authenticated %}
+                    {% if user.profile.role == 'dealer' %}
+                      <a href="{% url 'dealers:product_list' %}" class="btn btn-sm btn-outline-secondary">Request stock</a>
+                    {% elif user.profile.role == 'seller' %}
+                      <a href="{% url 'sellers:product_list' %}" class="btn btn-sm btn-outline-secondary">Order now</a>
+                    {% else %}
+                      <a href="{% url 'admin_products' %}" class="btn btn-sm btn-outline-secondary">Manage</a>
+                    {% endif %}
+                  {% else %}
+                    <a href="{% url 'accounts:login' %}?next={% url 'products_catalog' %}" class="btn btn-sm btn-outline-secondary">Log in to buy</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">No products available in this category yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="py-5">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-5">
+        <h1 class="display-6 fw-bold mb-3">{{ section_title }}</h1>
+        <p class="text-muted mb-4">{{ subtitle }}</p>
+        <div class="alert alert-info mb-0">
+          This section is available for the admin role and can be expanded with your full business management views.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

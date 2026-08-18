@@ -236,6 +236,11 @@ def product_list(request):
         return redirect('dealers:request_dealership')
 
     products = ProductPackage.objects.filter(is_active=True).select_related('product').order_by('product__name', 'size')
+    role = request.user.profile.role if hasattr(request.user, 'profile') else 'dealer'
+    for product in products:
+        product.display_price = product.get_price_for_role(role)
+        product.price_label = 'Dealer Price'
+        product.category_icon = product.product.category.icon if product.product.category else '📦'
     return render(request, 'dealers/product_list.html', {'dealer': dealer, 'products': products})
 
 

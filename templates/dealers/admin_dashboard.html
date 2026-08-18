@@ -1,38 +1,272 @@
 {% extends 'base.html' %}
+
 {% block content %}
-  <h1>Admin Dashboard</h1>
-  <div style="display:flex;gap:12px;margin-bottom:18px;">
-    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
-      <strong>Total Dealers</strong>
-      <div>{{ stats.total_dealers }}</div>
-    </div>
-    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
-      <strong>Total Sellers</strong>
-      <div>{{ stats.total_sellers }}</div>
-    </div>
-    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
-      <strong>Total Shops</strong>
-      <div>{{ stats.total_shops }}</div>
-    </div>
-    <div style="padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:140px;">
-      <strong>Total Orders</strong>
-      <div>{{ stats.total_orders }}</div>
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Admin control center</span>
+      <h1 class="page-title mb-1">Admin Dashboard</h1>
+      <p class="text-muted mb-0">Weekly report, monthly finance summary, and core network performance.</p>
     </div>
   </div>
 
-  <h2>Top Dealers (by orders)</h2>
-  <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">
-    <thead>
-      <tr><th>Dealer</th><th>Orders</th><th>Shops</th></tr>
-    </thead>
-    <tbody>
-      {% for d in dealers %}
-        <tr>
-          <td>{{ d.name }}</td>
-          <td>{{ d.dealer_orders }}</td>
-          <td>{{ d.dealer_shops }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-people"></i></div>
+        <div>
+          <div class="metric-label">Total Dealers</div>
+          <div class="metric-value">{{ stats.total_dealers }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-person-badge"></i></div>
+        <div>
+          <div class="metric-label">Total Sellers</div>
+          <div class="metric-value">{{ stats.total_sellers }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-shop"></i></div>
+        <div>
+          <div class="metric-label">Total Shops</div>
+          <div class="metric-value">{{ stats.total_shops }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-bag-check"></i></div>
+        <div>
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value">{{ stats.total_orders }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card mb-4">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Last 7 days ({{ weekly.start|date:'d M' }} - {{ weekly.end|date:'d M' }})</span>
+        <h3 class="mb-0">Dealer vs Admin Sales Report</h3>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="metric-card metric-primary">
+            <div class="metric-icon"><i class="bi bi-graph-up"></i></div>
+            <div>
+              <div class="metric-label">Dealer Sales</div>
+              <div class="metric-value">৳{{ weekly.dealer_sales|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-danger">
+            <div class="metric-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+              <div class="metric-label">Dealer Due</div>
+              <div class="metric-value">৳{{ weekly.dealer_due|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-success">
+            <div class="metric-icon"><i class="bi bi-cash-coin"></i></div>
+            <div>
+              <div class="metric-label">Admin Sales</div>
+              <div class="metric-value">৳{{ weekly.admin_sales|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-warning">
+            <div class="metric-icon"><i class="bi bi-receipt"></i></div>
+            <div>
+              <div class="metric-label">Admin Due</div>
+              <div class="metric-value">৳{{ weekly.admin_due|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Day</th>
+              <th>Dealer Sales</th>
+              <th>Admin Sales</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in weekly.series %}
+            <tr>
+              <td>{{ day.day_label }}</td>
+              <td>৳{{ day.dealer_sales|floatformat:2 }}</td>
+              <td>৳{{ day.admin_sales|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card mb-4">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Monthly finance ({{ monthly.start|date:'d M' }} - {{ monthly.end|date:'d M' }})</span>
+        <h3 class="mb-0">Revenue, Cost, Due, Profit</h3>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="metric-card metric-primary">
+            <div class="metric-icon"><i class="bi bi-wallet2"></i></div>
+            <div>
+              <div class="metric-label">Revenue</div>
+              <div class="metric-value">৳{{ monthly.revenue|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-success">
+            <div class="metric-icon"><i class="bi bi-check2-circle"></i></div>
+            <div>
+              <div class="metric-label">Collected</div>
+              <div class="metric-value">৳{{ monthly.collected|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-warning">
+            <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
+            <div>
+              <div class="metric-label">Cost</div>
+              <div class="metric-value">৳{{ monthly.cost|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card metric-danger">
+            <div class="metric-icon"><i class="bi bi-hourglass"></i></div>
+            <div>
+              <div class="metric-label">Due</div>
+              <div class="metric-value">৳{{ monthly.due|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="alert alert-info mt-3 mb-0">
+        <strong>Monthly Profit:</strong> ৳{{ monthly.profit|floatformat:2 }}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <div class="panel-header panel-header-light">
+          <h3 class="mb-0">Top Dealers (7 Days)</h3>
+        </div>
+        <div class="panel-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Dealer</th>
+                  <th>Orders</th>
+                  <th>Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in weekly_dealer_rows %}
+                <tr>
+                  <td>{{ d.name }}</td>
+                  <td>{{ d.weekly_orders|default:0 }}</td>
+                  <td>৳{{ d.weekly_sales|default:0|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-4">No dealer sales in last 7 days.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <div class="panel-header panel-header-light">
+          <h3 class="mb-0">Top Sellers (7 Days)</h3>
+        </div>
+        <div class="panel-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Seller</th>
+                  <th>Dealer</th>
+                  <th>Orders</th>
+                  <th>Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in weekly_seller_rows %}
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td>{{ s.dealer.name|default:'Unassigned' }}</td>
+                  <td>{{ s.weekly_orders|default:0 }}</td>
+                  <td>৳{{ s.weekly_sales|default:0|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No seller sales in last 7 days.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <h3 class="mb-0">Top Dealers (All Time)</h3>
+    </div>
+    <div class="panel-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Dealer</th>
+              <th>Total Orders</th>
+              <th>Total Shops</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in dealers %}
+            <tr>
+              <td>{{ d.name }}</td>
+              <td>{{ d.dealer_orders }}</td>
+              <td>{{ d.dealer_shops }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No dealers found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

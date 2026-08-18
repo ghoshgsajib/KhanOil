@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Signup Successful - Standard Vegetable Oil{% endblock %}
+
+{% block content %}
+<div class="success-shell">
+    <div class="success-card">
+        <div class="success-icon">
+            <i class="bi bi-check2-circle"></i>
+        </div>
+        <h1>Account created</h1>
+
+        {% if role == 'dealer' %}
+            <p class="lead">Your dealership request has been sent to the admin.</p>
+            <p class="text-muted">Please wait for approval. Once approved, your dealer account will be activated.</p>
+        {% elif role == 'seller' %}
+            <p class="lead">Your seller account has been created successfully.</p>
+            <p class="text-muted">You can now log in and request stock from your assigned dealer when ready.</p>
+        {% else %}
+            <p class="lead">Your account has been created successfully.</p>
+            <p class="text-muted">You can continue to use Standard Vegetable Oil after logging in.</p>
+        {% endif %}
+
+        <div class="success-actions">
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg"><i class="bi bi-box-arrow-in-right me-2"></i>Go to Login</a>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">Back to Home</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-shell {
+        min-height: 60vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 0 3rem;
+    }
+    .success-card {
+        width: min(760px, 100%);
+        padding: 2.5rem;
+        border-radius: 28px;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+        text-align: center;
+    }
+    .success-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1rem;
+        color: #fff;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #10b981, #059669);
+        box-shadow: 0 14px 28px rgba(16, 185, 129, 0.24);
+    }
+    .success-card h1 {
+        font-weight: 800;
+        margin-bottom: 1rem;
+        color: #0f172a;
+    }
+    .success-card .lead {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+    .success-card .text-muted {
+        margin-bottom: 1.5rem;
+    }
+    .success-actions {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}

@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from dealers.models import Dealer
+from location.models import Division, District, Area
 
 
 class SalesOfficer(models.Model):
@@ -11,10 +12,11 @@ class SalesOfficer(models.Model):
     phone = models.CharField(max_length=15)
     email = models.EmailField()
     address = models.TextField()
-    division = models.CharField(max_length=50)
-    district = models.CharField(max_length=50)
-    area = models.CharField(max_length=100)
+    division = models.ForeignKey(Division, on_delete=models.PROTECT, null=True, blank=True)
+    district = models.ForeignKey(District, on_delete=models.PROTECT, null=True, blank=True)
+    area = models.ForeignKey(Area, on_delete=models.PROTECT, null=True, blank=True)
     photo = models.ImageField(upload_to='sales_officer_photos/', null=True, blank=True)
+    shop_license_file = models.FileField(upload_to='sales_officers/licenses/', null=True, blank=True)
     joining_date = models.DateField(auto_now_add=True)
     is_active = models.BooleanField(default=False)
 

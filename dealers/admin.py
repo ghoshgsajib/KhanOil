@@ -23,9 +23,16 @@ class DealerAdmin(admin.ModelAdmin):
             dealer.save()
             user = getattr(dealer, 'user', None)
             if user:
-                user.is_staff = True
+                user.is_staff = False
+                user.is_superuser = False
                 user.save()
-                # notify user by email if possible
+                try:
+                    profile = getattr(user, 'profile', None)
+                    if profile:
+                        profile.role = 'dealer'
+                        profile.save()
+                except Exception:
+                    pass
                 try:
                     send_mail(
                         'Dealership Approved',
@@ -64,8 +71,16 @@ class DealerAdmin(admin.ModelAdmin):
         dealer.save()
         user = getattr(dealer, 'user', None)
         if user:
-            user.is_staff = True
+            user.is_staff = False
+            user.is_superuser = False
             user.save()
+            try:
+                profile = getattr(user, 'profile', None)
+                if profile:
+                    profile.role = 'dealer'
+                    profile.save()
+            except Exception:
+                pass
             try:
                 send_mail(
                     'Dealership Approved',

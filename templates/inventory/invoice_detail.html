@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Invoice</span>
+      <h1 class="page-title mb-1">{{ invoice.invoice_number }}</h1>
+      <p class="text-muted mb-0">
+        {% if invoice.invoice_type == 'seller_order' %}Stock OUT • Dealer → Seller{% else %}Stock IN • Admin → Dealer{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'inventory:invoice_list' %}" class="btn btn-outline-secondary rounded-pill">Back</a>
+      <a href="{% url 'inventory:invoice_pdf' invoice.id %}" class="btn btn-primary rounded-pill">Download PDF</a>
+      {% if invoice.payment_status != 'paid' %}
+        <a href="{% url 'inventory:submit_payment' invoice.id %}" class="btn btn-success rounded-pill">Make Payment</a>
+      {% endif %}
+      {% if request.user.is_staff or request.user.profile.role == 'admin' %}
+        {% if invoice.amount_paid > 0 and invoice.payment_status != 'paid' %}
+          <form method="post" action="{% url 'inventory:approve_payment' invoice.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-warning rounded-pill">Approve Payment</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-body p-4">
+      <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width:54px;height:54px; font-size:1.5rem;">🛢️</div>
+            <div>
+              <h4 class="mb-1">{{ company_name|default:company.company_name|default:'Marketplace BD' }}</h4>
+              <div class="text-muted small">B2B Distribution Platform</div>
+            </div>
+          </div>
+          <div class="small text-muted">{{ company_address|default:company.location|default:'Dhaka, Bangladesh' }}</div>
+          <div class="small text-muted">{{ company_phone|default:company.hotline|default:'' }}</div>
+          <div class="small text-muted">{{ company_email|default:company.email|default:'' }}</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <div class="fs-5 fw-bold mb-2">Invoice #{{ invoice.invoice_number }}</div>
+          <div class="text-muted small">Date: {{ invoice.issue_date|date:'d M, Y' }}</div>
+          <div class="text-muted small">
+            {% if invoice.invoice_type == 'seller_order' %}Type: Stock OUT (Dealer → Seller){% else %}Type: Stock IN (Admin → Dealer){% endif %}
+          </div>
+          <div class="mt-3">
+            {% if invoice.payment_status == 'paid' %}
+              <span class="badge text-bg-success rounded-pill px-3 py-2">Paid</span>
+            {% elif invoice.payment_status == 'partial' %}
+              <span class="badge text-bg-warning rounded-pill px-3 py-2">Partial</span>
+            {% else %}
+              <span class="badge text-bg-danger rounded-pill px-3 py-2">Due</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="border rounded-4 p-3 h-100 bg-light-subtle">
+            <div class="fw-semibold mb-2 text-uppercase text-muted small">
+              {% if invoice.invoice_type == 'seller_order' %}From (Dealer){% else %}From (Admin){% endif %}
+            </div>
+            {% if invoice.invoice_type == 'seller_order' %}
+              <div><strong>{{ invoice.dealer.name }}</strong></div>
+              <div class="text-muted">Owner: {{ invoice.dealer.owner_name }}</div>
+              <div class="text-muted">{{ invoice.dealer.phone }}</div>
+              <div class="text-muted">{{ invoice.dealer.address }}</div>
+            {% else %}
+              <div><strong>{{ company_name|default:company.company_name|default:'Marketplace BD' }}</strong></div>
+              <div class="text-muted">{{ company_address|default:company.location|default:'Dhaka, Bangladesh' }}</div>
+              <div class="text-muted">{{ company_phone|default:company.hotline|default:'' }}</div>
+              <div class="text-muted">{{ company_email|default:company.email|default:'' }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="border rounded-4 p-3 h-100 bg-light-subtle">
+            <div class="fw-semibold mb-2 text-uppercase text-muted small">
+              {% if invoice.invoice_type == 'seller_order' %}To (Seller){% else %}To (Dealer){% endif %}
+            </div>
+            {% if invoice.invoice_type == 'seller_order' %}
+              <div><strong>{{ invoice.seller.name }}</strong></div>
+              <div class="text-muted">Employee ID: {{ invoice.seller.employee_id }}</div>
+              <div class="text-muted">{{ invoice.seller.phone }}</div>
+              <div class="text-muted">{{ invoice.seller.address }}</div>
+            {% else %}
+              <div><strong>{{ invoice.dealer.name }}</strong></div>
+              <div class="text-muted">Owner: {{ invoice.dealer.owner_name }}</div>
+              <div class="text-muted">{{ invoice.dealer.phone }}</div>
+              <div class="text-muted">{{ invoice.dealer.address }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="border rounded-4 p-3 mb-4 bg-light-subtle">
+        <div class="fw-semibold mb-3">Product Details</div>
+        <div class="row align-items-center">
+          <div class="col-md-3">
+            {% if invoice.product.image %}
+              <img src="{{ invoice.product.image.url }}" class="img-fluid rounded-3 border" style="max-height:150px; object-fit:cover;">
+            {% else %}
+              <div class="bg-white border rounded-3 d-flex align-items-center justify-content-center" style="height:120px; color:#64748b;">No image</div>
+            {% endif %}
+          </div>
+          <div class="col-md-9">
+            <div class="row g-3">
+              <div class="col-md-6"><strong>Product:</strong> {{ invoice.product.name }}</div>
+              <div class="col-md-6"><strong>Category:</strong> {{ invoice.product.category.name|default:'General' }}</div>
+              <div class="col-md-6"><strong>Quantity:</strong> {{ invoice.quantity }}</div>
+              <div class="col-md-6"><strong>Unit Price:</strong> ৳{{ invoice.unit_price|floatformat:2 }}</div>
+              <div class="col-md-6"><strong>Total:</strong> ৳{{ invoice.total_amount|floatformat:2 }}</div>
+              <div class="col-md-6"><strong>Payment Status:</strong> {{ invoice.payment_status|title }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row justify-content-end">
+        <div class="col-md-5">
+          <div class="border rounded-4 p-3 bg-white shadow-sm">
+            <div class="d-flex justify-content-between mb-2"><span>Total Amount</span><strong>৳{{ invoice.total_amount|floatformat:2 }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span>Paid Amount</span><strong>৳{{ invoice.amount_paid|floatformat:2 }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span>Due Amount</span><strong>৳{{ invoice.balance_due|floatformat:2 }}</strong></div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center mb-2"><span>Status</span>
+              {% if invoice.payment_status == 'paid' %}
+                <span class="badge text-bg-success rounded-pill">Paid</span>
+              {% elif invoice.payment_status == 'partial' %}
+                <span class="badge text-bg-warning rounded-pill">Partial</span>
+              {% else %}
+                <span class="badge text-bg-danger rounded-pill">Due</span>
+              {% endif %}
+            </div>
+            <div class="d-flex justify-content-between"><span>Payment Method</span><strong>{{ invoice.payment_method|default:'Not set' }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

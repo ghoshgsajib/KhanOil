@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-1">Stock Management</h1>
+      <p class="text-muted mb-0">Admin view of all dealer stock</p>
+    </div>
+    <button class="btn btn-primary">Generate Report</button>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="text-muted small">Total Dealers</div>
+          <div class="h3 mb-0">{{ summary.dealers }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="text-muted small">Total Stock</div>
+          <div class="h3 mb-0">{{ summary.stock }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="text-muted small">Low Stock Items</div>
+          <div class="h3 mb-0">{{ summary.low_stock }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="text-muted small">Out of Stock</div>
+          <div class="h3 mb-0">{{ summary.out_of_stock }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <strong>All Dealers Stock</strong>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Dealer Name</th>
+            <th>Products</th>
+            <th>Total Stock</th>
+            <th>Low Stock</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dealer in dealers %}
+          <tr>
+            <td>{{ dealer.name }}</td>
+            <td>{{ dealer.products }}</td>
+            <td>{{ dealer.total_stock }}</td>
+            <td>{{ dealer.low_stock }}</td>
+            <td>
+              {% if dealer.status == 'Critical' %}
+                <span class="badge bg-danger">Critical</span>
+              {% elif dealer.status == 'Low Stock Alert' %}
+                <span class="badge bg-warning text-dark">Low Stock</span>
+              {% else %}
+                <span class="badge bg-success">Good</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No dealer stock data available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
