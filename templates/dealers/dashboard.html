@@ -2,16 +2,89 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h1>Dealer Dashboard</h1>
-    <p>Welcome back, {{ dealer.owner_name }}. Here is your dealership summary.</p>
-    
+    <style>
+        .metric-card .icon {font-size: 1.6rem; opacity: .95}
+        .metric-card .value {font-weight:700;font-size:1.35rem}
+        .metric-card {border-left: 4px solid transparent}
+        .metric-card.success{border-left-color:#198754}
+        .metric-card.warning{border-left-color:#ffc107}
+        .metric-card.primary{border-left-color:#0d6efd}
+        .metric-card.danger{border-left-color:#dc3545}
+        /* Responsive tweaks */
+        @media (max-width: 768px) {
+            .metric-card .icon {font-size: 1.9rem}
+            .metric-card .value {font-size:1.15rem}
+            .card .btn {width:100%;}
+            .d-flex.align-items-center.gap-3 {flex-wrap:wrap}
+        }
+    </style>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dealer Dashboard</h1>
+        <div class="text-muted small">Welcome back, {{ dealer.owner_name }}</div>
+    </div>
+
     <!-- Statistics Cards -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-lg-2">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-title">Total Shops</h6>
-                    <p class="h4 mb-0">{{ stats.total_shops }}</p>
+            <div class="card h-100 shadow-sm metric-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-shop icon text-secondary"></i>
+                    <div>
+                        <h6 class="card-title mb-0">Total Shops</h6>
+                        <p class="value mb-0">{{ stats.total_shops }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-8 col-lg-10">
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="card h-100 shadow-sm metric-card success">
+                        <div class="card-body d-flex gap-3 align-items-center">
+                            <i class="bi bi-cash-stack icon text-success"></i>
+                            <div>
+                                <h6 class="card-title mb-0">Payment IN</h6>
+                                <p class="value mb-0 text-success">৳{{ stats.payment_in_total|floatformat:2 }}</p>
+                                <small class="text-muted">From sellers</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card h-100 shadow-sm metric-card warning">
+                        <div class="card-body d-flex gap-3 align-items-center">
+                            <i class="bi bi-clock-history icon text-warning"></i>
+                            <div>
+                                <h6 class="card-title mb-0">Payment IN Due</h6>
+                                <p class="value mb-0 text-warning">৳{{ stats.payment_in_due|floatformat:2 }}</p>
+                                <small class="text-muted">Pending from sellers</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card h-100 shadow-sm metric-card primary">
+                        <div class="card-body d-flex gap-3 align-items-center">
+                            <i class="bi bi-arrow-left-right icon text-primary"></i>
+                            <div>
+                                <h6 class="card-title mb-0">Payment OUT</h6>
+                                <p class="value mb-0 text-primary">৳{{ stats.payment_out_total|floatformat:2 }}</p>
+                                <small class="text-muted">To admin</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card h-100 shadow-sm metric-card danger">
+                        <div class="card-body d-flex gap-3 align-items-center">
+                            <i class="bi bi-exclamation-triangle icon text-danger"></i>
+                            <div>
+                                <h6 class="card-title mb-0">Payment OUT Due</h6>
+                                <p class="value mb-0 text-danger">৳{{ stats.payment_out_due|floatformat:2 }}</p>
+                                <small class="text-muted">Due to admin</small>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -26,32 +99,36 @@
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
-                    <h6 class="card-title">Pending Orders</h6>
-                    <p class="h4 mb-0 text-danger">{{ stats.pending_orders }}</p>
+                    <h6 class="card-title">Added by Admin</h6>
+                    <p class="h4 mb-0 text-success">{{ stats.stock_in }}</p>
+                    <small class="text-muted">Stock approved and added</small>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
-                    <h6 class="card-title">Due Amount</h6>
-                    <p class="h4 mb-0 text-warning">৳{{ stats.due_amount|floatformat:0 }}</p>
+                    <h6 class="card-title">Already Dispatched</h6>
+                    <p class="h4 mb-0 text-warning">{{ stats.stock_out }}</p>
+                    <small class="text-muted">Stock already sold or sent out</small>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
-                    <h6 class="card-title">Total Revenue</h6>
-                    <p class="h4 mb-0 text-success">৳{{ stats.total_revenue|floatformat:0 }}</p>
+                    <h6 class="card-title">Awaiting Approval</h6>
+                    <p class="h4 mb-0 text-danger">{{ stats.pending_stock }}</p>
+                    <small class="text-muted">Requests waiting for admin review</small>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
-                    <h6 class="card-title">Estimated Profit</h6>
-                    <p class="h4 mb-0">৳{{ stats.total_profit|floatformat:0 }}</p>
+                    <h6 class="card-title">Available Stock</h6>
+                    <p class="h4 mb-0 text-primary">{{ stats.current_stock }}</p>
+                    <small class="text-muted">Current stock in hand</small>
                 </div>
             </div>
         </div>
@@ -88,17 +165,22 @@
                 {% for so in sales_officers %}
                     <div class="col">
                         <div class="card h-100">
-                            <div class="card-body">
-                                <h6 class="card-title mb-1">{{ so.name }}</h6>
-                                <p class="mb-1 small text-muted">ID: {{ so.employee_id }}</p>
-                                <p class="mb-1">Area: {{ so.area }}</p>
-                                <p class="mb-1">Orders: <strong>{{ so.order_count }}</strong></p>
-                                <p class="mb-1">Sales: <strong>৳{{ so.total_sales|floatformat:0 }}</strong></p>
-                                <div class="mt-2">
-                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'dealers:seller_detail' so.id %}">View Profile</a>
-                                    <a class="btn btn-sm btn-outline-secondary ms-1" href="{% url 'dealers:seller_orders' so.id %}">View Orders</a>
+                            <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="card-title mb-0"><i class="bi bi-person-badge me-2 text-muted"></i>{{ so.name }}</h6>
+                                            <div class="small text-muted">ID: {{ so.employee_id }} • Area: {{ so.area }}</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="small text-muted">Orders <strong>{{ so.order_count }}</strong></div>
+                                            <div class="small text-muted">Sales <strong>৳{{ so.total_sales|floatformat:0 }}</strong></div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-auto d-flex gap-2">
+                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dealers:seller_detail' so.id %}">View Profile</a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'dealers:seller_orders' so.id %}">View Orders</a>
+                                    </div>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 {% endfor %}

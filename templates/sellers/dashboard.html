@@ -1,206 +1,242 @@
 ﻿{% extends 'base.html' %}
 {% block content %}
-  <h1>Seller Dashboard</h1>
-  <p>Welcome back, {{ sales_officer.name }}. Here is your seller summary.</p>
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">Seller operations</span>
+      <h1 class="page-title mb-1"><i class="bi bi-people-fill me-2 text-primary"></i> Seller Dashboard</h1>
+      <p class="text-muted mb-0">Welcome back, {{ sales_officer.name }}.</p>
+    </div>
+    <div>
+      <a href="{% url 'sellers:create_shop' %}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm d-inline-block">
+        <i class="bi bi-plus-circle me-2"></i>Create Shop
+      </a>
+    </div>
+  </div>
+
   <div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-      <div class="card h-100 shadow-sm">
-        <div class="card-body">
-          <h6 class="card-title">Active Shops</h6>
-          <p class="h3 mb-0">{{ stats.active_shops }}</p>
+    <div class="col-md-3">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-shop"></i></div>
+        <div>
+          <div class="metric-label">Active Shops</div>
+          <div class="metric-value">{{ stats.active_shops }}</div>
         </div>
       </div>
     </div>
-    <div class="col-12 col-md-4">
-      <div class="card h-100 shadow-sm">
-        <div class="card-body">
-          <h6 class="card-title">Total Orders</h6>
-          <p class="h3 mb-0">{{ stats.total_orders }}</p>
+    <div class="col-md-3">
+      <div class="metric-card metric-success">
+        <div class="metric-icon"><i class="bi bi-bag-check"></i></div>
+        <div>
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value">{{ stats.total_orders }}</div>
         </div>
       </div>
     </div>
-    <div class="col-12 col-md-4">
-      <div class="card h-100 shadow-sm">
-        <div class="card-body">
-          <h6 class="card-title">Seller Status</h6>
-          <p class="h5 mb-0">{% if stats.approved_status %}Active{% else %}Pending Approval{% endif %}</p>
+    <div class="col-md-3">
+      <div class="metric-card metric-warning">
+        <div class="metric-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+          <div class="metric-label">Pending</div>
+          <div class="metric-value">{{ stats.pending_orders }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card metric-danger">
+        <div class="metric-icon"><i class="bi bi-check2-circle"></i></div>
+        <div>
+          <div class="metric-label">Status</div>
+          <div class="metric-value">{% if stats.approved_status %}Active{% else %}Pending{% endif %}</div>
         </div>
       </div>
     </div>
   </div>
-  <section class="mb-4">
-    <h2 class="h5 mb-3">Quick Actions</h2>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'sellers:product_list' %}">Browse Products</a>
-      <a class="btn btn-outline-success" href="{% url 'orders:invoice_list_seller' %}">Seller Invoices</a>
-      <a class="btn btn-outline-warning" href="{% url 'sellers:dealer_requests' %}">Dealer Requests</a>
-      <a class="btn btn-cta" href="{% url 'sellers:create_shop' %}">Create Shop</a>
-      {% if sales_officer.dealer %}
-        <a class="btn btn-outline-info" href="{% url 'dealers:public_profile' sales_officer.dealer.id %}">View Dealer Profile</a>
-      {% else %}
-        <button class="btn btn-outline-secondary" disabled>No Dealer Assigned</button>
-      {% endif %}
-      {% if sales_officer.dealer %}
-        <a class="btn btn-outline-info" href="{% url 'dealers:public_profile' sales_officer.dealer.id %}">View Dealer Profile</a>
-      {% else %}
-        <button class="btn btn-outline-secondary" disabled>No Dealer Assigned</button>
-      {% endif %}
-    </div>
-  </section>
 
-  <section class="mb-4">
-    <h2 class="h5 mb-3">Create Shop</h2>
-    {% if dealer_ok %}
-      {% if shop_form %}
-        <div class="card">
-          <div class="card-body">
-            <form method="post" action="{% url 'sellers:create_shop' %}">
-              {% csrf_token %}
-              <div class="row g-3">
-                <div class="col-12 col-md-6">
-                  {{ shop_form.name.label_tag }}
-                  {{ shop_form.name }}
-                  {% if shop_form.name.errors %}<div class="text-danger small">{{ shop_form.name.errors }}</div>{% endif %}
-                </div>
-                <div class="col-12 col-md-6">
-                  {{ shop_form.owner_name.label_tag }}
-                  {{ shop_form.owner_name }}
-                  {% if shop_form.owner_name.errors %}<div class="text-danger small">{{ shop_form.owner_name.errors }}</div>{% endif %}
-                </div>
-                <div class="col-12 col-md-4">
-                  {{ shop_form.phone.label_tag }}
-                  {{ shop_form.phone }}
-                </div>
-                <div class="col-12 col-md-4">
-                  {{ shop_form.division.label_tag }}
-                  {{ shop_form.division }}
-                </div>
-                <div class="col-12 col-md-4">
-                  {{ shop_form.district.label_tag }}
-                  {{ shop_form.district }}
-                </div>
-                <div class="col-12">
-                  {{ shop_form.address.label_tag }}
-                  {{ shop_form.address }}
-                </div>
-                <div class="col-12 col-md-4">
-                  {{ shop_form.area.label_tag }}
-                  {{ shop_form.area }}
-                </div>
-              </div>
-              <div class="mt-3">
-                <button type="submit" class="btn btn-cta">Create Shop</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      {% else %}
-        <p>Shop creation temporarily unavailable.</p>
-      {% endif %}
+  <div class="mb-4 d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary rounded-pill" href="{% url 'sellers:profile' %}">My Profile</a>
+    <a class="btn btn-outline-primary rounded-pill" href="{% url 'sellers:product_list' %}">Browse Products</a>
+    <a class="btn btn-outline-success rounded-pill" href="{% url 'orders:invoice_list_seller' %}">Seller Invoices</a>
+    <a class="btn btn-outline-warning rounded-pill" href="{% url 'sellers:dealer_requests' %}">Dealer Requests</a>
+    {% if sales_officer.dealer %}
+      <a class="btn btn-outline-info rounded-pill" href="{% url 'dealers:public_profile' sales_officer.dealer.id %}">View Dealer Profile</a>
     {% else %}
-      <p>Your dealer is not assigned or not approved; shop creation is disabled. Contact admin.</p>
+      <button class="btn btn-outline-secondary rounded-pill" disabled>No Dealer Assigned</button>
     {% endif %}
-  </section>
+  </div>
 
-  <section class="mb-4">
-    <h2 class="h5 mb-3">Your Shops</h2>
-    {% if shops %}
-      <div class="table-responsive">
-        <table class="table table-striped align-middle">
-          <thead>
-            <tr>
-              <th>Shop</th>
-              <th>Area</th>
-              <th>Dealer</th>
-              <th>Total Orders</th>
-              <th>Pending</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for shop in shops %}
-              <tr>
-                <td><a href="{% url 'sellers:shop_orders' shop.pk %}">{{ shop.name }}</a></td>
-                <td>{{ shop.area }}</td>
-                <td>{% if shop.dealer %}<a class="text-decoration-none" href="{% url 'dealers:public_profile' shop.dealer.id %}">{{ shop.dealer.name }}</a>{% else %}&mdash;{% endif %}</td>
-                <td>{{ shop.total_orders }}</td>
-                <td>{{ shop.pending_orders }}</td>
-                <td><a class="btn btn-sm btn-outline-primary" href="{% url 'sellers:shop_orders' shop.pk %}">View Orders</a></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p>No shops registered yet. Create shops for your dealer if permitted.</p>
-    {% endif %}
-  </section>
-
-  <section>
-    <h2 class="h5 mb-3">Orders Summary</h2>
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-md-3">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h6 class="card-title">Total Orders</h6>
-            <p class="h4 mb-0">{{ stats.total_orders }}</p>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="panel-card">
+        <div class="panel-header panel-header-primary">
+          <div>
+            <span class="small text-uppercase text-white-50">Setup</span>
+            <h3 class="mb-0">Create Shop</h3>
           </div>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h6 class="card-title">Pending</h6>
-            <p class="h4 mb-0">{{ stats.pending_orders }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h6 class="card-title">Confirmed</h6>
-            <p class="h4 mb-0">{{ stats.confirmed_orders }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h6 class="card-title">Delivered</h6>
-            <p class="h4 mb-0">{{ stats.delivered_orders }}</p>
-          </div>
+        <div class="panel-body">
+          {% if dealer_ok %}
+            {% if shop_form %}
+              <form method="post" action="{% url 'sellers:create_shop' %}">
+                {% csrf_token %}
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    {{ shop_form.name.label_tag }}
+                    {{ shop_form.name }}
+                    {% if shop_form.name.errors %}<div class="text-danger small">{{ shop_form.name.errors }}</div>{% endif %}
+                  </div>
+                  <div class="col-12 col-md-6">
+                    {{ shop_form.owner_name.label_tag }}
+                    {{ shop_form.owner_name }}
+                    {% if shop_form.owner_name.errors %}<div class="text-danger small">{{ shop_form.owner_name.errors }}</div>{% endif %}
+                  </div>
+                  <div class="col-12 col-md-4">
+                    {{ shop_form.phone.label_tag }}
+                    {{ shop_form.phone }}
+                  </div>
+                  <div class="col-12 col-md-4">
+                    {{ shop_form.division.label_tag }}
+                    {{ shop_form.division }}
+                  </div>
+                  <div class="col-12 col-md-4">
+                    {{ shop_form.district.label_tag }}
+                    {{ shop_form.district }}
+                  </div>
+                  <div class="col-12">
+                    {{ shop_form.address.label_tag }}
+                    {{ shop_form.address }}
+                  </div>
+                  <div class="col-12 col-md-4">
+                    {{ shop_form.area.label_tag }}
+                    {{ shop_form.area }}
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <button type="submit" class="btn btn-success rounded-pill px-4">Create Shop</button>
+                </div>
+              </form>
+            {% else %}
+              <p class="text-muted mb-0">Shop creation is temporarily unavailable.</p>
+            {% endif %}
+          {% else %}
+            <p class="text-muted mb-0">Your dealer is not assigned or approved yet, so shop creation is disabled.</p>
+          {% endif %}
         </div>
       </div>
     </div>
 
-    <h3 class="h6">Recent Orders</h3>
-    {% if orders %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Status</th>
-              <th>Total</th>
-              <th>Dealer</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for order in orders %}
-              <tr>
-                <td><a href="{% url 'orders:invoice_detail' order.pk %}">{{ order.order_number }}</a></td>
-                <td>{{ order.status }}</td>
-                <td>{{ order.total_amount }}</td>
-                <td>{% if order.dealer %}<a class="text-decoration-none" href="{% url 'dealers:public_profile' order.dealer.id %}">{{ order.dealer.name }}</a>{% else %}&mdash;{% endif %}</td>
-                <td>{{ order.order_date|date:'Y-m-d' }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <div class="col-lg-6">
+      <div class="panel-card">
+        <div class="panel-header panel-header-light">
+          <div>
+            <span class="small text-uppercase text-muted">Overview</span>
+            <h3 class="mb-0">Orders Summary</h3>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="metric-card metric-primary">
+                <div class="metric-icon"><i class="bi bi-bag"></i></div>
+                <div>
+                  <div class="metric-label">Confirmed</div>
+                  <div class="metric-value">{{ stats.confirmed_orders }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric-card metric-success">
+                <div class="metric-icon"><i class="bi bi-truck"></i></div>
+                <div>
+                  <div class="metric-label">Delivered</div>
+                  <div class="metric-value">{{ stats.delivered_orders }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    {% else %}
-      <p>No recent seller orders.</p>
-    {% endif %}
-  </section>
+    </div>
+  </div>
+
+  <div class="panel-card mb-4">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Business</span>
+        <h3 class="mb-0">Your Shops</h3>
+      </div>
+    </div>
+    <div class="panel-body p-0">
+      {% if shops %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Shop</th>
+                <th>Area</th>
+                <th>Dealer</th>
+                <th>Total Orders</th>
+                <th>Pending</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for shop in shops %}
+                <tr>
+                  <td><a href="{% url 'sellers:shop_orders' shop.pk %}">{{ shop.name }}</a></td>
+                  <td>{{ shop.area }}</td>
+                  <td>{% if shop.dealer %}<a class="text-decoration-none" href="{% url 'dealers:public_profile' shop.dealer.id %}">{{ shop.dealer.name }}</a>{% else %}&mdash;{% endif %}</td>
+                  <td>{{ shop.total_orders }}</td>
+                  <td>{{ shop.pending_orders }}</td>
+                  <td><a class="btn btn-sm btn-outline-primary rounded-pill" href="{% url 'sellers:shop_orders' shop.pk %}">View Orders</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 text-muted">No shops registered yet. Create shops for your dealer if permitted.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header panel-header-light">
+      <div>
+        <span class="small text-uppercase text-muted">Timeline</span>
+        <h3 class="mb-0">Recent Orders</h3>
+      </div>
+    </div>
+    <div class="panel-body p-0">
+      {% if orders %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Dealer</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+                <tr>
+                  <td><a href="{% url 'orders:invoice_detail' order.pk %}">{{ order.order_number }}</a></td>
+                  <td><span class="badge text-bg-info">{{ order.status }}</span></td>
+                  <td>৳{{ order.total_amount }}</td>
+                  <td>{% if order.dealer %}<a class="text-decoration-none" href="{% url 'dealers:public_profile' order.dealer.id %}">{{ order.dealer.name }}</a>{% else %}&mdash;{% endif %}</td>
+                  <td>{{ order.order_date|date:'Y-m-d' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 text-muted">No recent seller orders.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}
