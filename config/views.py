@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.db.models import Count, Sum, Q
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.dateparse import parse_date
 
@@ -16,8 +17,9 @@ from dealers.models import Dealer, ProductRequest
 from sales_officers.models import SalesOfficer
 from orders.models import Order, Shop
 from stock.models import Warehouse, StockEntry, StockTransaction
-from inventory.models import Invoice
+from inventory.models import Invoice, DealerStockRequest
 from inventory.invoice_service import InvoiceGenerator
+from notifications.models import Notification, create_notification
 
 
 def _admin_only(view_func):
@@ -95,8 +97,8 @@ def product_detail(request, slug):
     package_rows = []
     total_in = total_out = total_pending = total_current = 0
     for package in packages:
-        dealer_price = float(product.dealer_price or 0)
-        seller_price = float(product.seller_price or 0)
+        dealer_price = float(package.get_price_for_role('dealer') or 0)
+        seller_price = float(package.get_price_for_role('seller') or 0)
         profit = seller_price - dealer_price if seller_price > dealer_price else 0
         margin = (profit / seller_price * 100) if seller_price > 0 else 0
 
@@ -247,9 +249,49 @@ def approve_product_request(request, request_id):
         remarks=f'Approved from product request #{pr.id} by admin',
     )
 
+    stock_request, _ = DealerStockRequest.objects.get_or_create(
+        dealer=pr.dealer,
+        product=pr.product_package.product,
+        defaults={
+            'quantity': Decimal(str(pr.requested_cartons or 0)),
+            'notes': pr.note or '',
+            'status': 'approved',
+            'approved_by': request.user,
+            'approved_at': timezone.now(),
+        },
+    )
+    stock_request.quantity = Decimal(str(pr.requested_cartons or 0))
+    stock_request.notes = pr.note or stock_request.notes or ''
+    stock_request.status = 'approved'
+    stock_request.approved_by = request.user
+    stock_request.approved_at = timezone.now()
+    stock_request.save(update_fields=['quantity', 'notes', 'status', 'approved_by', 'approved_at', 'updated_at'])
+
+    invoice = Invoice.objects.filter(dealer_stock_request=stock_request).first()
+    if not invoice:
+        try:
+            invoice = InvoiceGenerator.create_dealer_invoice(stock_request, created_by=request.user)
+            invoice.issuer = request.user
+            invoice.save(update_fields=['issuer', 'updated_at'])
+        except Exception as exc:
+            messages.error(request, f'Approval saved, but invoice generation failed: {exc}')
+            pr.status = 'approved'
+            pr.save()
+            return redirect('admin_product_requests')
+
     pr.status = 'approved'
     pr.save()
-    messages.success(request, f'Stock request #{pr.id} approved and stock updated for {pr.dealer.name}.')
+
+    recipient = pr.dealer.user if getattr(pr.dealer, 'user', None) else None
+    if recipient:
+        create_notification(
+            recipient,
+            'Stock request approved',
+            f'Your request for {pr.product_package.product.name} has been approved. Invoice {invoice.invoice_number} was created.',
+            '',
+        )
+
+    messages.success(request, f'Stock request #{pr.id} approved, stock updated for {pr.dealer.name}, and invoice {invoice.invoice_number} created.')
     return redirect('admin_product_requests')
 
 
@@ -265,6 +307,16 @@ def reject_product_request(request, request_id):
 
     pr.status = 'rejected'
     pr.save()
+
+    recipient = pr.dealer.user if getattr(pr.dealer, 'user', None) else None
+    if recipient:
+        create_notification(
+            recipient,
+            'Stock request rejected',
+            f'Your stock request #{pr.id} for {pr.product_package.product.name} was rejected by admin.',
+            '',
+        )
+
     messages.success(request, f'Stock request #{pr.id} rejected.')
     return redirect('admin_product_requests')
 
@@ -435,7 +487,27 @@ def admin_settings(request):
 
 @_admin_only
 def admin_notifications(request):
-    return admin_section(request, 'Notifications', 'Send and review system notifications.')
+    notifications = Notification.objects.filter(recipient=request.user).order_by('-created_at')
+
+    if request.method == 'POST':
+        if 'mark_read' in request.POST:
+            notification_id = request.POST.get('notification_id')
+            notification = notifications.filter(id=notification_id).first()
+            if notification:
+                notification.is_read = not notification.is_read
+                notification.save(update_fields=['is_read'])
+        elif 'mark_all_read' in request.POST:
+            notifications.update(is_read=True)
+        return redirect('admin_notifications')
+
+    unread_count = notifications.filter(is_read=False).count()
+    context = {
+        'section_title': 'Notifications',
+        'subtitle': 'Review the latest workflow updates for dealers, sellers, payments, and stock requests.',
+        'notifications': notifications,
+        'unread_count': unread_count,
+    }
+    return render(request, 'admin/admin_notifications.html', context)
 
 
 @_admin_only

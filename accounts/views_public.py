@@ -4,12 +4,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from rest_framework.authtoken.models import Token
 from accounts.forms import DealerSignUpForm, SellerSignUpForm, LoginForm
 from accounts.models import Profile, CompanyProfile
 from location.models import Division, District, Area
 from products.models import Category, Product
+from notifications.models import notify_admins, create_notification
 import json
 
 
@@ -71,6 +73,17 @@ def signup_dealer(request):
             try:
                 user = form.save()
                 Token.objects.get_or_create(user=user)
+                notify_admins(
+                    'New dealer signup request',
+                    f'{user.get_full_name() or user.username} submitted a new dealer signup request and is awaiting approval.',
+                    ''
+                )
+                create_notification(
+                    user,
+                    'Dealer request submitted',
+                    'Your dealership request has been sent to admin. Please wait for approval.',
+                    ''
+                )
                 login(request, user)
                 messages.success(request, 'Your dealership request has been sent to admin. Please wait for approval.')
                 return redirect('accounts:signup_success')
@@ -98,6 +111,17 @@ def signup_seller(request):
             try:
                 user = form.save()
                 Token.objects.get_or_create(user=user)
+                notify_admins(
+                    'New seller signup request',
+                    f'{user.get_full_name() or user.username} submitted a new seller signup request and is waiting for dealer approval.',
+                    ''
+                )
+                create_notification(
+                    user,
+                    'Seller account submitted',
+                    'Your seller account has been created and is waiting for dealer approval.',
+                    ''
+                )
                 login(request, user)
                 messages.success(request, 'Seller account created! Waiting for dealer approval.')
                 return redirect('accounts:signup_success')
@@ -134,9 +158,13 @@ def signup_success(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     """User login"""
+    next_url = request.POST.get('next') or request.GET.get('next') or ''
+
     if request.user.is_authenticated:
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
         return redirect('home')
-    
+
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
@@ -153,6 +181,9 @@ def login_view(request):
                     if form.cleaned_data.get('remember_me'):
                         request.session.set_expiry(30 * 24 * 60 * 60)  # 30 days
 
+                    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                        return redirect(next_url)
+
                     profile = getattr(user, 'profile', None)
                     if profile and profile.is_dealer:
                         return redirect('dealer_dashboard')
@@ -166,8 +197,8 @@ def login_view(request):
                 messages.error(request, 'Account not found. Use your email or username.')
     else:
         form = LoginForm()
-    
-    return render(request, 'accounts/login.html', {'form': form})
+
+    return render(request, 'accounts/login.html', {'form': form, 'next': next_url})
 
 
 @login_required

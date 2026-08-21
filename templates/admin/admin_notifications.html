@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container app-container">
+  <div class="dashboard-header mb-4">
+    <div>
+      <span class="eyebrow">System activity</span>
+      <h1 class="page-title">{{ section_title }}</h1>
+      {% if subtitle %}<p class="text-secondary mb-0 mt-2">{{ subtitle }}</p>{% endif %}
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="mark_all_read" class="btn btn-outline-primary">Mark all as read</button>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="metric-card metric-primary">
+        <div class="metric-icon"><i class="bi bi-bell"></i></div>
+        <div>
+          <div class="metric-label">Unread</div>
+          <div class="metric-value">{{ unread_count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="panel-card">
+        <div class="panel-header panel-header-primary">
+          <h5 class="mb-0">Latest notifications</h5>
+        </div>
+        <div class="panel-body">
+          {% if notifications %}
+            <div class="list-group list-group-flush">
+              {% for notification in notifications %}
+                <div class="list-group-item py-3 {% if not notification.is_read %}bg-light{% endif %}">
+                  <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-2">
+                    <div>
+                      <div class="fw-bold text-dark">{{ notification.title }}</div>
+                      <small class="text-muted">{{ notification.created_at|date:'M d, Y • H:i' }}</small>
+                    </div>
+                    {% if not notification.is_read %}
+                      <span class="badge rounded-pill text-bg-primary">Unread</span>
+                    {% else %}
+                      <span class="badge rounded-pill text-bg-secondary">Read</span>
+                    {% endif %}
+                  </div>
+                  <p class="mb-2 text-secondary">{{ notification.message }}</p>
+                  <div class="d-flex gap-2 flex-wrap">
+                    {% if notification.url %}
+                      <a href="{{ notification.url }}" class="btn btn-sm btn-primary">Open</a>
+                    {% endif %}
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                      <button type="submit" name="mark_read" class="btn btn-sm btn-outline-secondary">{% if notification.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="bi bi-bell-slash"></i>
+              <div class="fw-semibold">No notifications yet</div>
+              <div>New signup alerts, payment updates, and workflow actions will appear here.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

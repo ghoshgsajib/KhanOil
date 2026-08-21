@@ -45,7 +45,7 @@
                     {% endfor %}
                 {% endif %}
 
-                <form method="post" novalidate>
+                <form method="post" novalidate class="modern-form">
                     {% csrf_token %}
                     {% if next %}
                         <input type="hidden" name="next" value="{{ next }}">

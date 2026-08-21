@@ -71,6 +71,7 @@ def dealer_dashboard(request):
     stock_in = StockTransaction.objects.filter(stock_entry__dealer=dealer, transaction_type='in').aggregate(total=Sum('quantity_cartons'))['total'] or 0
     stock_out = StockTransaction.objects.filter(stock_entry__dealer=dealer, transaction_type='out').aggregate(total=Sum('quantity_cartons'))['total'] or 0
     pending_stock = ProductRequest.objects.filter(dealer=dealer, status='pending').aggregate(total=Sum('requested_cartons'))['total'] or 0
+    pending_request_count = ProductRequest.objects.filter(dealer=dealer, status='pending').count()
     current_stock = stock_entries.aggregate(total=Sum('quantity_cartons'))['total'] or 0
     
     # Due Amount (Payment not completed)
@@ -164,6 +165,7 @@ def dealer_dashboard(request):
             'stock_in': stock_in,
             'stock_out': stock_out,
             'pending_stock': pending_stock,
+            'pending_request_count': pending_request_count,
             'current_stock': current_stock,
             'due_amount': due_amount,
             'total_revenue': total_revenue,
@@ -732,30 +734,58 @@ def confirm_order(request, order_id):
         order.status = 'confirmed'
         order.save(update_fields=['status', 'updated_at'])
 
-        order_item = order.items.select_related('product_package__product').first()
-        if order_item and order_item.product_package and order_item.product_package.product:
-            invoice_defaults = {
-                'invoice_number': InvoiceGenerator._next_invoice_number(),
-                'invoice_type': 'seller_order',
-                'dealer': dealer,
-                'seller': order.sales_officer,
-                'issuer': request.user,
-                'product': order_item.product_package.product,
-                'quantity': order_item.carton_quantity,
-                'unit_price': order_item.price_per_carton,
-                'subtotal': order_item.total_price,
-                'discount': Decimal('0.00'),
-                'tax_rate': Decimal('0.00'),
-                'tax_amount': Decimal('0.00'),
-                'total_amount': order.total_amount,
-                'payment_status': 'unpaid',
-                'amount_paid': Decimal('0.00'),
-                'issue_date': timezone.now().date(),
-                'due_date': timezone.now().date() + timedelta(days=30),
-                'notes': f'Auto-created from order {order.order_number}',
-            }
-            _, created = Invoice.objects.get_or_create(source_order=order, defaults=invoice_defaults)
-            if created:
+    # notify the seller that their order was confirmed
+    try:
+        if order.sales_officer and getattr(order.sales_officer, 'user', None):
+            create_notification(
+                order.sales_officer.user,
+                'Order confirmed',
+                f'Your order {order.order_number} was confirmed by dealer {dealer.name}.',
+                ''
+            )
+        notify_admins(
+            'Order confirmed',
+            f'Order {order.order_number} confirmed by dealer {dealer.name}.',
+            ''
+        )
+    except Exception:
+        pass
+
+    order_item = order.items.select_related('product_package__product').first()
+    if order_item and order_item.product_package and order_item.product_package.product:
+        invoice_defaults = {
+            'invoice_number': InvoiceGenerator._next_invoice_number(),
+            'invoice_type': 'seller_order',
+            'dealer': dealer,
+            'seller': order.sales_officer,
+            'issuer': request.user,
+            'product': order_item.product_package.product,
+            'quantity': order_item.carton_quantity,
+            'unit_price': order_item.price_per_carton,
+            'subtotal': order_item.total_price,
+            'discount': Decimal('0.00'),
+            'tax_rate': Decimal('0.00'),
+            'tax_amount': Decimal('0.00'),
+            'total_amount': order.total_amount,
+            'payment_status': 'unpaid',
+            'amount_paid': Decimal('0.00'),
+            'issue_date': timezone.now().date(),
+            'due_date': timezone.now().date() + timedelta(days=30),
+            'notes': f'Auto-created from order {order.order_number}',
+        }
+        invoice, created = Invoice.objects.get_or_create(source_order=order, defaults=invoice_defaults)
+        if created:
+            # notify seller about invoice
+            try:
+                if order.sales_officer and getattr(order.sales_officer, 'user', None):
+                    create_notification(
+                        order.sales_officer.user,
+                        'Invoice created',
+                        f'Invoice {invoice.invoice_number} created for your order {order.order_number}.',
+                        ''
+                    )
+            except Exception:
+                pass
                 messages.success(request, f'Order #{order.order_number} confirmed and invoice created.')
             else:
                 messages.success(request, f'Order #{order.order_number} confirmed. Invoice already exists.')

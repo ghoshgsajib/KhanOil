@@ -53,16 +53,89 @@
           <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% for field in form %}
-              <div class="mb-3">
-                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                  <div class="text-danger small mt-1">{{ field.errors|join:', ' }}</div>
-                {% endif %}
-              </div>
+              {% if field.name != 'bottles_per_carton' %}
+                <div class="mb-3">
+                  <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}
+                    <div class="form-text mt-1">{{ field.help_text }}</div>
+                  {% endif %}
+                  {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors|join:', ' }}</div>
+                  {% endif %}
+                </div>
+              {% endif %}
             {% endfor %}
+
+            <div class="card border-0 bg-light rounded-4 mb-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="mb-0 fw-bold">Carton pricing</h6>
+                  <span class="badge text-bg-primary rounded-pill">Unit price × carton quantity</span>
+                </div>
+                <div class="row g-2">
+                  <div class="col-12">
+                    <label for="id_bottles_per_carton" class="form-label fw-semibold">Bottles / packets per carton</label>
+                    {{ form.bottles_per_carton }}
+                    {% if form.bottles_per_carton.errors %}
+                      <div class="text-danger small mt-1">{{ form.bottles_per_carton.errors|join:', ' }}</div>
+                    {% endif %}
+                    {% if form.bottles_per_carton.help_text %}
+                      <div class="form-text mt-1">{{ form.bottles_per_carton.help_text }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="mt-3 row g-2">
+                  <div class="col-6">
+                    <div class="border rounded-3 p-2 bg-white h-100">
+                      <div class="small text-muted">Dealer carton total</div>
+                      <div class="fw-bold text-primary" id="dealer-carton-total">৳0.00</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="border rounded-3 p-2 bg-white h-100">
+                      <div class="small text-muted">Seller carton total</div>
+                      <div class="fw-bold text-success" id="seller-carton-total">৳0.00</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">Save Product</button>
           </form>
+
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const dealerInput = document.getElementById('id_dealer_price');
+              const sellerInput = document.getElementById('id_seller_price');
+              const cartonInput = document.getElementById('id_bottles_per_carton');
+              const dealerTotal = document.getElementById('dealer-carton-total');
+              const sellerTotal = document.getElementById('seller-carton-total');
+
+              function formatCurrency(value) {
+                return '৳' + Number(value || 0).toFixed(2);
+              }
+
+              function updateTotals() {
+                const dealerUnit = parseFloat(dealerInput && dealerInput.value ? dealerInput.value : 0) || 0;
+                const sellerUnit = parseFloat(sellerInput && sellerInput.value ? sellerInput.value : 0) || 0;
+                const cartons = parseInt(cartonInput && cartonInput.value ? cartonInput.value : 1, 10) || 1;
+
+                dealerTotal.textContent = formatCurrency(dealerUnit * cartons);
+                sellerTotal.textContent = formatCurrency(sellerUnit * cartons);
+              }
+
+              [dealerInput, sellerInput, cartonInput].forEach(function (field) {
+                if (field) {
+                  field.addEventListener('input', updateTotals);
+                  field.addEventListener('change', updateTotals);
+                }
+              });
+
+              updateTotals();
+            });
+          </script>
         </div>
       </div>
     </div>

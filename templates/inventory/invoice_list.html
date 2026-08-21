@@ -26,6 +26,32 @@
     {% endif %}
   </div>
 
+  {% if user_type == 'dealer' %}
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+      <div class="fw-semibold mb-2">Payment direction for this dealer</div>
+      <div class="d-flex flex-wrap gap-3 small">
+        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">Stock IN = Dealer pays Admin</span>
+        <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2">Stock OUT = Seller pays Dealer</span>
+      </div>
+    </div>
+  {% elif user_type == 'seller' %}
+    <div class="alert alert-success border-0 shadow-sm mb-4">
+      <div class="fw-semibold mb-2">Your payment role</div>
+      <div class="d-flex flex-wrap gap-3 small">
+        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">Seller pays Dealer for Stock OUT</span>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-3 py-2">No admin payment is due here</span>
+      </div>
+    </div>
+  {% elif user_type == 'admin' %}
+    <div class="alert alert-primary border-0 shadow-sm mb-4">
+      <div class="fw-semibold mb-2">Admin view of all payment flows</div>
+      <div class="d-flex flex-wrap gap-3 small">
+        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">Dealer pays Admin for Stock IN</span>
+        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2">Seller pays Dealer for Stock OUT</span>
+      </div>
+    </div>
+  {% endif %}
+
   <div class="row g-3 mb-4">
     <div class="col-md-3">
       <div class="metric-card metric-primary">
@@ -65,6 +91,67 @@
     </div>
   </div>
 
+  {% if user_type == 'dealer' %}
+    {% if to_admin_total == 0 %}
+      <div class="alert alert-warning border-0 shadow-sm mb-4">
+        <strong>No Dealer → Admin invoice yet.</strong> Request stock from Admin from the product page, then the Stock IN invoice will appear here and you will pay the admin from this ledger.
+      </div>
+    {% endif %}
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="panel-card h-100">
+          <div class="panel-header panel-header-light">
+            <h3 class="mb-0">What you owe Admin</h3>
+          </div>
+          <div class="panel-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted">Stock IN total</span>
+              <strong>৳{{ to_admin_total|floatformat:2 }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="text-muted">Due to Admin</span>
+              <strong class="text-danger">৳{{ to_admin_due|floatformat:2 }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel-card h-100">
+          <div class="panel-header panel-header-light">
+            <h3 class="mb-0">What sellers owe you</h3>
+          </div>
+          <div class="panel-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted">Stock OUT total</span>
+              <strong>৳{{ from_sellers_total|floatformat:2 }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="text-muted">Receivable from sellers</span>
+              <strong class="text-success">৳{{ from_sellers_due|floatformat:2 }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% elif user_type == 'seller' %}
+    <div class="row g-3 mb-4">
+      <div class="col-md-12">
+        <div class="panel-card h-100">
+          <div class="panel-header panel-header-light">
+            <h3 class="mb-0">Your payment obligation</h3>
+          </div>
+          <div class="panel-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted">Total due to Dealer</span>
+              <strong class="text-warning">৳{{ to_dealer_due|floatformat:2 }}</strong>
+            </div>
+            <div class="small text-muted mt-2">This amount comes from Stock OUT invoices only. Seller pays Dealer, not Admin.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <div class="panel-card">
     <div class="panel-header panel-header-light">
       <div>
@@ -101,8 +188,10 @@
               <td>
                 {% if invoice.invoice_type == 'seller_order' %}
                   <span class="badge bg-info-subtle text-info-emphasis rounded-pill">Stock OUT</span>
+                  <div class="small text-muted mt-1">Seller pays Dealer</div>
                 {% elif invoice.invoice_type == 'dealer_stock' %}
                   <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">Stock IN</span>
+                  <div class="small text-muted mt-1">Dealer pays Admin</div>
                 {% else %}
                   <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Invoice</span>
                 {% endif %}
@@ -120,7 +209,12 @@
                 {% endif %}
               </td>
               <td class="text-end">
-                <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                <div class="d-flex justify-content-end gap-2 flex-wrap">
+                  <a href="{% url 'inventory:invoice_detail' invoice.id %}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                  {% if invoice.payment_status != 'paid' and user_type != 'admin' %}
+                    <a href="{% url 'inventory:submit_payment' invoice.id %}" class="btn btn-sm btn-success rounded-pill">Pay</a>
+                  {% endif %}
+                </div>
               </td>
             </tr>
             {% empty %}

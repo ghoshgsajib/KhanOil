@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django.shortcuts import redirect, get_object_or_404
 
 from .models import Dealer, ProductRequest
+from notifications.models import create_notification
 
 
 @admin.register(Dealer)
@@ -43,6 +44,12 @@ class DealerAdmin(admin.ModelAdmin):
                     )
                 except Exception:
                     pass
+                create_notification(
+                    user,
+                    'Dealership approved',
+                    f'Your dealership request for {dealer.name} has been approved by the admin.',
+                    ''
+                )
             updated += 1
         self.message_user(request, f"{updated} dealership(s) approved.", level=messages.SUCCESS)
 
@@ -53,6 +60,14 @@ class DealerAdmin(admin.ModelAdmin):
         for dealer in queryset:
             dealer.status = 'rejected'
             dealer.save()
+            user = getattr(dealer, 'user', None)
+            if user:
+                create_notification(
+                    user,
+                    'Dealership request rejected',
+                    f'Your dealership request for {dealer.name} was rejected by the admin. Please update your information and resubmit.',
+                    ''
+                )
             updated += 1
         self.message_user(request, f"{updated} dealership(s) rejected.", level=messages.WARNING)
 
@@ -91,6 +106,12 @@ class DealerAdmin(admin.ModelAdmin):
                 )
             except Exception:
                 pass
+            create_notification(
+                user,
+                'Dealership approved',
+                f'Your dealership request for {dealer.name} has been approved by the admin.',
+                ''
+            )
         self.message_user(request, 'Dealership approved.', level=messages.SUCCESS)
         return redirect(reverse('admin:dealers_dealer_changelist'))
 

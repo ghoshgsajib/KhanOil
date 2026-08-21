@@ -1,44 +1,111 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="py-5">
+<div class="app-container py-4">
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-lg-10">
-        <div class="dashboard-header mb-4">
-          <div>
-            <span class="eyebrow">Contact</span>
-            <h1 class="page-title mb-2">Contact {{ company.company_name|default:'Standard Vegetable Oil' }}</h1>
-            <p class="text-muted mb-0">
-              Get in touch for products, dealer onboarding, and business support.
-            </p>
+      <div class="col-xl-11">
+        <div class="hero-card mb-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <span class="hero-chip"><i class="bi bi-telephone"></i> Contact</span>
+            <span class="info-pill bg-white text-primary"><i class="bi bi-headset"></i> Support ready</span>
+          </div>
+          <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+              <h1 class="page-title text-white mb-3">Let’s talk business</h1>
+              <p class="mb-3 text-white-50 fs-5">
+                Reach out for dealer onboarding, product inquiries, invoice support, and partnership details.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="mailto:{{ company.email|default:'standardvegetableoil@gmail.com' }}" class="btn btn-light rounded-pill px-4 fw-semibold">Email Us</a>
+                <a href="tel:{{ company.hotline|default:'+8801866241225' }}" class="btn btn-outline-light rounded-pill px-4 fw-semibold">Call Now</a>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="surface-card-soft p-3 text-dark">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="icon-badge"><i class="bi bi-geo-alt"></i></div>
+                  <div>
+                    <div class="small text-uppercase text-muted fw-bold">Visit us</div>
+                    <div class="fw-bold fs-5">Regional office</div>
+                  </div>
+                </div>
+                <p class="mb-0 text-secondary">
+                  {{ company.location|default:'Bhatiari, Chattogram, Bangladesh' }}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="row g-4">
-          <div class="col-lg-7">
+          <div class="col-lg-8">
             <div class="panel-card h-100">
               <div class="panel-header panel-header-light">
                 <h3 class="mb-0">Company Contact Details</h3>
               </div>
               <div class="panel-body">
                 <div class="row g-3">
-                  <div class="col-md-6"><strong>Email:</strong> {{ company.email|default:'standardvegetableoil@gmail.com' }}</div>
-                  <div class="col-md-6"><strong>Hotline:</strong> {{ company.hotline|default:'+88 01866-241225' }}</div>
-                  <div class="col-md-6"><strong>Website:</strong> {{ company.website|default:'standardvegetableoil.com' }}</div>
-                  <div class="col-md-6"><strong>Location:</strong> {{ company.location|default:'Bhatiari, Chattogram, Bangladesh' }}</div>
+                  <div class="col-md-6">
+                    <div class="action-tile h-100">
+                      <div class="icon-badge"><i class="bi bi-envelope"></i></div>
+                      <div>
+                        <div class="small text-uppercase text-muted fw-bold">Email</div>
+                        <div class="fw-semibold">{{ company.email|default:'standardvegetableoil@gmail.com' }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="action-tile h-100">
+                      <div class="icon-badge"><i class="bi bi-telephone"></i></div>
+                      <div>
+                        <div class="small text-uppercase text-muted fw-bold">Hotline</div>
+                        <div class="fw-semibold">{{ company.hotline|default:'+88 01866-241225' }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="action-tile h-100">
+                      <div class="icon-badge"><i class="bi bi-globe"></i></div>
+                      <div>
+                        <div class="small text-uppercase text-muted fw-bold">Website</div>
+                        <div class="fw-semibold">{{ company.website|default:'standardvegetableoil.com' }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="action-tile h-100">
+                      <div class="icon-badge"><i class="bi bi-map"></i></div>
+                      <div>
+                        <div class="small text-uppercase text-muted fw-bold">Location</div>
+                        <div class="fw-semibold">{{ company.location|default:'Bhatiari, Chattogram, Bangladesh' }}</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          <div class="col-lg-5">
+
+          <div class="col-lg-4">
             <div class="panel-card h-100">
               <div class="panel-header panel-header-primary">
                 <h3 class="mb-0">Quick Help</h3>
               </div>
               <div class="panel-body">
-                <p class="mb-2"><strong>Products:</strong> {{ company.products|default:'Soybean Oil, Super Palm Olein' }}</p>
-                <p class="mb-2"><strong>Business Type:</strong> {{ company.business_type|default:'Edible Vegetable Oil' }}</p>
-                <p class="mb-0"><strong>Support:</strong> Dealer onboarding, seller setup, stock flow, and invoice/payment support.</p>
+                <div class="section-stack">
+                  <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">Products</div>
+                    <div class="fw-semibold">{{ company.products|default:'Soybean Oil, Super Palm Olein' }}</div>
+                  </div>
+                  <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">Business Type</div>
+                    <div class="fw-semibold">{{ company.business_type|default:'Edible Vegetable Oil' }}</div>
+                  </div>
+                  <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">Support</div>
+                    <div class="text-secondary">Dealer onboarding, seller setup, product pricing, stock flow, and invoice assistance.</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

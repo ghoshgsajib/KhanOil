@@ -59,7 +59,32 @@ class OrderViewSet(viewsets.ModelViewSet):
         return Order.objects.none()
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        order = serializer.save(created_by=self.request.user)
+        # Notify dealer and admins about new order
+        try:
+            sales_officer = getattr(self.request.user, 'salesofficer', None)
+            dealer = getattr(order, 'dealer', None)
+            if dealer and getattr(dealer, 'user', None):
+                create_notification(
+                    dealer.user,
+                    'New order submitted',
+                    f'Order {order.order_number} submitted by {sales_officer.name if sales_officer else self.request.user.username}.',
+                    ''
+                )
+            notify_admins(
+                'New order submitted',
+                f'Order {order.order_number} submitted by {sales_officer.name if sales_officer else self.request.user.username}.',
+                ''
+            )
+            if getattr(self.request.user, 'notifications', None) is not None:
+                create_notification(
+                    self.request.user,
+                    'Order submitted',
+                    f'Your order {order.order_number} was submitted successfully.',
+                    ''
+                )
+        except Exception:
+            pass
 
 
 class OrderItemViewSet(viewsets.ReadOnlyModelViewSet):

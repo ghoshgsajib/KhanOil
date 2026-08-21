@@ -14,6 +14,7 @@ from products.models import ProductPackage, Category
 from orders.models import Order
 from stock.models import StockEntry
 from location.models import Division, District, Area
+from notifications.models import notify_admins, create_notification
 
 
 def home(request):
@@ -71,6 +72,24 @@ def seller_signup(request):
             )
 
             token, created = Token.objects.get_or_create(user=user)
+            notify_admins(
+                'New seller application',
+                f'{user.get_full_name() or user.username} created a seller account and is awaiting dealer approval.',
+                ''
+            )
+            if dealer:
+                create_notification(
+                    dealer.user,
+                    'Seller request pending',
+                    f'{name} submitted a seller application for approval.',
+                    ''
+                )
+            create_notification(
+                user,
+                'Seller account submitted',
+                'Your seller profile has been submitted and is waiting for dealer approval.',
+                ''
+            )
             login(request, user)
             messages.success(request, 'Signup successful! Your seller request is pending dealer approval.')
             return render(request, 'sellers/signup_submitted.html', {
@@ -293,6 +312,29 @@ def product_order(request, product_id):
                     price_per_carton=product.price_per_carton,
                     total_price=quantity * product.price_per_carton,
                 )
+                # Notifications: inform dealer and admin
+                try:
+                    if dealer and getattr(dealer, 'user', None):
+                        create_notification(
+                            dealer.user,
+                            'New seller order',
+                            f'New order {order.order_number} created by {sales_officer.name} for {product.product.name}.',
+                            ''
+                        )
+                    notify_admins(
+                        'New seller order',
+                        f'Order {order.order_number} created by {sales_officer.name} (seller).',
+                        ''
+                    )
+                    create_notification(
+                        request.user,
+                        'Order submitted',
+                        f'Your order {order.order_number} has been submitted to dealer {dealer.name}.',
+                        ''
+                    )
+                except Exception:
+                    pass
+
                 messages.success(request, f'Order {order.order_number} created successfully.')
                 return redirect('sellers:product_list')
     else:
@@ -332,6 +374,28 @@ def product_request(request, product_id):
             if sales_officer:
                 pr.sales_officer = sales_officer
             pr.save()
+            # notify dealer and admin
+            try:
+                if dealer and getattr(dealer, 'user', None):
+                    create_notification(
+                        dealer.user,
+                        'Product request from seller',
+                        f'{sales_officer.name} requested {pr.requested_cartons} cartons of {pr.product_package.product.name}.',
+                        ''
+                    )
+                notify_admins(
+                    'Product request submitted',
+                    f'Product request #{pr.id} submitted by {sales_officer.name} (seller) for dealer {dealer.name}.',
+                    ''
+                )
+                create_notification(
+                    request.user,
+                    'Request submitted',
+                    'Your product request has been sent to the dealer.',
+                    ''
+                )
+            except Exception:
+                pass
             messages.success(request, 'Product request submitted to your dealer.')
             return redirect('sellers:product_list')
     else:

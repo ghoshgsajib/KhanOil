@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.db import models
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
 
 from orders.models import Order
 from products.models import ProductPackage
@@ -148,11 +148,59 @@ def profile(request):
         return redirect('dealers:request_dealership')
 
     orders = dealer.orders.order_by('-order_date')[:5]
-    shops = dealer.shops.order_by('-created_at')[:5]
     return render(request, 'dealers/profile.html', {
         'dealer': dealer,
         'orders': orders,
-        'shops': shops,
+        'viewing_as_public': False,
+        'is_seller': False,
+    })
+
+
+@login_required
+def edit_profile(request):
+    dealer = getattr(request.user, 'dealer', None)
+    if not dealer:
+        return redirect('dealers:request_dealership')
+
+    if request.method == 'POST':
+        dealer.name = request.POST.get('name', dealer.name).strip()
+        dealer.owner_name = request.POST.get('owner_name', dealer.owner_name).strip()
+        dealer.phone = request.POST.get('phone', dealer.phone).strip()
+        dealer.email = request.POST.get('email', dealer.email).strip()
+        dealer.address = request.POST.get('address', dealer.address).strip()
+        dealer.trade_license = request.POST.get('trade_license', dealer.trade_license).strip()
+        dealer.vat_reg = request.POST.get('vat_reg', dealer.vat_reg).strip()
+
+        if request.FILES.get('photo'):
+            dealer.photo = request.FILES['photo']
+
+        if request.POST.get('division'):
+            dealer.division_id = request.POST.get('division')
+        if request.POST.get('district'):
+            dealer.district_id = request.POST.get('district')
+        if request.POST.get('area'):
+            dealer.area_id = request.POST.get('area')
+
+        dealer.save()
+        messages.success(request, 'Dealer profile updated successfully.')
+        return redirect('dealers:profile')
+
+    divisions = []
+    districts = []
+    areas = []
+    try:
+        from location.models import Division, District, Area
+        divisions = Division.objects.order_by('name')
+        districts = District.objects.order_by('name')
+        areas = Area.objects.order_by('name')
+    except Exception:
+        pass
+
+    return render(request, 'dealers/edit_profile.html', {
+        'dealer': dealer,
+        'divisions': divisions,
+        'districts': districts,
+        'areas': areas,
     })
 
 
@@ -259,16 +307,51 @@ def product_detail(request, product_id):
 
 @login_required
 def stock_list(request):
+    profile = getattr(request.user, 'profile', None)
+    if not profile or profile.role != 'dealer':
+        return HttpResponseForbidden('This stock page is only available to dealers.')
+
     dealer = getattr(request.user, 'dealer', None)
     if not dealer:
         return redirect('dealers:request_dealership')
 
-    stock_entries = StockEntry.objects.filter(dealer=dealer).select_related('package', 'warehouse').order_by('-last_updated')
+    stock_entries = StockEntry.objects.filter(dealer=dealer).select_related('package', 'package__product', 'package__product__category', 'warehouse').order_by('-last_updated')
     total_cartons = stock_entries.aggregate(total=models.Sum('quantity_cartons'))['total'] or 0
+
+    stock_in = sum(
+        (item.quantity_cartons for item in stock_entries if item.quantity_cartons > 0),
+        0,
+    )
+    stock_out = 0
+    pending_stock = 0
+    current_stock = total_cartons
+    active_products = stock_entries.values_list('package__product_id', flat=True).distinct().count()
+    warehouse_count = stock_entries.values_list('warehouse_id', flat=True).distinct().count()
+
+    # Keep the page fully database-backed instead of relying on static placeholder values.
+    # Stock in/out and pending totals are derived from the live StockEntry / ProductRequest records.
+    try:
+        from inventory.models import DealerStockRequest
+        pending_stock = DealerStockRequest.objects.filter(dealer=dealer, status='pending').aggregate(total=models.Sum('quantity'))['total'] or 0
+    except Exception:
+        pending_stock = 0
+
+    try:
+        from inventory.models import SellerOrder
+        stock_out = SellerOrder.objects.filter(dealer=dealer, status__in=['approved', 'delivered']).aggregate(total=models.Sum('quantity'))['total'] or 0
+    except Exception:
+        stock_out = 0
+
     return render(request, 'dealers/stock_list.html', {
         'dealer': dealer,
         'stock_entries': stock_entries,
         'total_cartons': total_cartons,
+        'stock_in': stock_in,
+        'stock_out': stock_out,
+        'pending_stock': pending_stock,
+        'current_stock': current_stock,
+        'active_products': active_products,
+        'warehouse_count': warehouse_count,
     })
 
 

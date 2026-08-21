@@ -6,14 +6,18 @@
       <span class="eyebrow">Invoice</span>
       <h1 class="page-title mb-1">{{ invoice.invoice_number }}</h1>
       <p class="text-muted mb-0">
-        {% if invoice.invoice_type == 'seller_order' %}Stock OUT • Dealer → Seller{% else %}Stock IN • Admin → Dealer{% endif %}
+        {{ stock_flow }} • {{ payment_flow }}
       </p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
       <a href="{% url 'inventory:invoice_list' %}" class="btn btn-outline-secondary rounded-pill">Back</a>
       <a href="{% url 'inventory:invoice_pdf' invoice.id %}" class="btn btn-primary rounded-pill">Download PDF</a>
-      {% if invoice.payment_status != 'paid' %}
+      {% if is_invoice_payer and invoice.payment_status != 'paid' %}
         <a href="{% url 'inventory:submit_payment' invoice.id %}" class="btn btn-success rounded-pill">Make Payment</a>
+      {% elif invoice.payment_status != 'paid' %}
+        {% if request.user.is_staff or request.user.profile.role == 'admin' %}
+          <span class="btn btn-outline-secondary rounded-pill disabled">Waiting for payer</span>
+        {% endif %}
       {% endif %}
       {% if request.user.is_staff or request.user.profile.role == 'admin' %}
         {% if invoice.amount_paid > 0 and invoice.payment_status != 'paid' %}

@@ -63,6 +63,13 @@ class RoleAccessTests(TestCase):
         )
         self.assertRedirects(response, '/inventory/invoices/')
 
+    def test_dealer_root_route_and_stock_route_are_available(self):
+        self.client.login(username='dealer_user', password='pass123')
+        response = self.client.get('/dealers/')
+        self.assertEqual(response.status_code, 200)
+        stock_response = self.client.get('/dealers/stock/')
+        self.assertEqual(stock_response.status_code, 200)
+
     def test_dealer_nav_shows_dealer_links(self):
         self.client.login(username='dealer_user', password='pass123')
         response = self.client.get(reverse('dealer_dashboard'))
@@ -160,3 +167,46 @@ class RoleAccessTests(TestCase):
         response = self.client.get(reverse('sellers:dealer_stock'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Dealer Stock')
+
+    def test_admin_approving_product_request_creates_invoice(self):
+        from products.models import Category, Product, ProductPackage
+        from dealers.models import ProductRequest
+        from inventory.models import Invoice
+
+        category = Category.objects.create(name='Rice', code='chal')
+        product = Product.objects.create(
+            name='Miniket Rice',
+            code='rice-001',
+            category=category,
+            base_price=250,
+            dealer_price=450,
+            seller_price=520,
+            unit='KG',
+        )
+        package = ProductPackage.objects.create(
+            product=product,
+            size='25KG',
+            bottles_per_carton=1,
+            carton_weight_kg=25,
+            price_per_carton=450,
+            cost_price_per_carton=350,
+            min_cartons=1,
+            is_active=True,
+        )
+
+        pr = ProductRequest.objects.create(
+            dealer=self.dealer_model,
+            product_package=package,
+            requested_cartons=10,
+            status='pending',
+        )
+
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.post(reverse('approve_product_request', args=[pr.id]))
+
+        self.assertEqual(response.status_code, 302)
+        invoice = Invoice.objects.filter(dealer=self.dealer_model, invoice_type='dealer_stock').first()
+        self.assertIsNotNone(invoice)
+        self.assertEqual(invoice.invoice_type, 'dealer_stock')
+        self.assertEqual(invoice.total_amount, 4500)
+        self.assertEqual(invoice.payment_status, 'unpaid')

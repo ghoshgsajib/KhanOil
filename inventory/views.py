@@ -16,12 +16,31 @@ from .invoice_service import InvoiceGenerator
 from dealers.models import Dealer
 from sales_officers.models import SalesOfficer
 from accounts.models import CompanyProfile
+from notifications.models import create_notification, notify_admins
 
 
 def _is_admin_user(user):
     if not user or not user.is_active:
         return False
     return bool(user.is_superuser or user.is_staff or getattr(getattr(user, 'profile', None), 'role', None) == 'admin')
+
+
+def _invoice_user_role(user, invoice):
+    if not user or not user.is_active:
+        return None
+
+    if _is_admin_user(user):
+        return 'admin'
+
+    dealer = Dealer.objects.filter(user=user).first()
+    if dealer and invoice.dealer_id == dealer.id:
+        return 'dealer'
+
+    seller = SalesOfficer.objects.filter(user=user).first()
+    if seller and invoice.seller_id == seller.id:
+        return 'seller'
+
+    return None
 
 
 def _company_context():
@@ -53,6 +72,10 @@ def invoice_list(request):
             'total_amount': total_amount,
             'paid_amount': paid_amount,
             'due_amount': due_amount,
+            'to_admin_total': Decimal('0'),
+            'to_admin_due': Decimal('0'),
+            'from_sellers_total': Decimal('0'),
+            'from_sellers_due': Decimal('0'),
         }
         return render(request, 'inventory/invoice_list.html', context)
 
@@ -61,8 +84,19 @@ def invoice_list(request):
         invoices = Invoice.objects.filter(dealer=dealer).select_related('product', 'seller')
         total_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
         paid_amount = invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
-        due_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
         due_amount = total_amount - paid_amount
+
+        dealer_stock_invoices = invoices.filter(invoice_type='dealer_stock')
+        seller_order_invoices = invoices.filter(invoice_type='seller_order')
+
+        to_admin_total = dealer_stock_invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        to_admin_paid = dealer_stock_invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        to_admin_due = to_admin_total - to_admin_paid
+
+        from_sellers_total = seller_order_invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        from_sellers_paid = seller_order_invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        from_sellers_due = from_sellers_total - from_sellers_paid
+
         context = {
             'invoices': invoices,
             'user_type': 'dealer',
@@ -70,6 +104,10 @@ def invoice_list(request):
             'total_amount': total_amount,
             'paid_amount': paid_amount,
             'due_amount': due_amount,
+            'to_admin_total': to_admin_total,
+            'to_admin_due': to_admin_due,
+            'from_sellers_total': from_sellers_total,
+            'from_sellers_due': from_sellers_due,
         }
         return render(request, 'inventory/invoice_list.html', context)
     except Dealer.DoesNotExist:
@@ -81,6 +119,11 @@ def invoice_list(request):
         total_amount = invoices.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
         paid_amount = invoices.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
         due_amount = total_amount - paid_amount
+
+        to_dealer_total = invoices.filter(invoice_type='seller_order').aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        to_dealer_paid = invoices.filter(invoice_type='seller_order').aggregate(total=Sum('amount_paid'))['total'] or Decimal('0')
+        to_dealer_due = to_dealer_total - to_dealer_paid
+
         context = {
             'invoices': invoices,
             'user_type': 'seller',
@@ -88,6 +131,12 @@ def invoice_list(request):
             'total_amount': total_amount,
             'paid_amount': paid_amount,
             'due_amount': due_amount,
+            'to_admin_total': Decimal('0'),
+            'to_admin_due': Decimal('0'),
+            'from_sellers_total': Decimal('0'),
+            'from_sellers_due': Decimal('0'),
+            'to_dealer_total': to_dealer_total,
+            'to_dealer_due': to_dealer_due,
         }
         return render(request, 'inventory/invoice_list.html', context)
     except SalesOfficer.DoesNotExist:
@@ -119,8 +168,24 @@ def invoice_detail(request, invoice_id):
             except SalesOfficer.DoesNotExist:
                 messages.error(request, "You don't have permission to view this invoice")
                 return redirect('home')
-    
-    context = {'invoice': invoice}
+
+    invoice_role = _invoice_user_role(user, invoice)
+    if invoice.invoice_type == 'dealer_stock':
+        stock_flow = 'Stock IN • Admin → Dealer'
+        payment_flow = 'Dealer pays Admin'
+        is_invoice_payer = invoice_role == 'dealer'
+    else:
+        stock_flow = 'Stock OUT • Dealer → Seller'
+        payment_flow = 'Seller pays Dealer'
+        is_invoice_payer = invoice_role == 'seller'
+
+    context = {
+        'invoice': invoice,
+        'invoice_role': invoice_role,
+        'is_invoice_payer': is_invoice_payer,
+        'stock_flow': stock_flow,
+        'payment_flow': payment_flow,
+    }
     context.update(_company_context())
     
     return render(request, 'inventory/invoice_detail.html', context)
@@ -146,7 +211,24 @@ def invoice_print(request, invoice_id):
             except SalesOfficer.DoesNotExist:
                 return HttpResponse("Unauthorized", status=403)
 
-    context = {'invoice': invoice, 'print_mode': True}
+    invoice_role = _invoice_user_role(user, invoice)
+    if invoice.invoice_type == 'dealer_stock':
+        stock_flow = 'Stock IN • Admin → Dealer'
+        payment_flow = 'Dealer pays Admin'
+        is_invoice_payer = invoice_role == 'dealer'
+    else:
+        stock_flow = 'Stock OUT • Dealer → Seller'
+        payment_flow = 'Seller pays Dealer'
+        is_invoice_payer = invoice_role == 'seller'
+
+    context = {
+        'invoice': invoice,
+        'print_mode': True,
+        'invoice_role': invoice_role,
+        'is_invoice_payer': is_invoice_payer,
+        'stock_flow': stock_flow,
+        'payment_flow': payment_flow,
+    }
     context.update(_company_context())
 
     return render(request, 'inventory/invoice_print.html', context)
@@ -215,14 +297,15 @@ def submit_payment(request, invoice_id):
     user = request.user
 
     invoice = get_object_or_404(Invoice, id=invoice_id)
-    dealer = getattr(user, 'dealer', None)
-    seller = getattr(user, 'salesofficer', None)
+    dealer = Dealer.objects.filter(user=user).first()
+    seller = SalesOfficer.objects.filter(user=user).first()
 
-    if dealer and invoice.dealer_id == dealer.id:
-        pass
-    elif seller and invoice.seller_id == seller.id:
-        pass
+    if invoice.invoice_type == 'dealer_stock':
+        authorized = dealer and invoice.dealer_id == dealer.id
     else:
+        authorized = seller and invoice.seller_id == seller.id
+
+    if not authorized:
         messages.error(request, 'You are not authorized to submit payment for this invoice.')
         return redirect('inventory:invoice_list')
 
@@ -250,6 +333,15 @@ def submit_payment(request, invoice_id):
             return render(request, 'inventory/submit_payment.html', {'invoice': invoice, 'payment_methods': Invoice.PAYMENT_METHOD_CHOICES})
 
         invoice.add_payment(amount, method=payment_method, reference=reference, notes=notes)
+        notify_admins(
+            'Payment submitted',
+            f'{request.user.get_full_name() or request.user.username} submitted a payment of ৳{amount} against invoice {invoice.invoice_number}.',
+            ''
+        )
+        if invoice.invoice_type == 'dealer_stock' and invoice.dealer and invoice.dealer.user:
+            create_notification(invoice.dealer.user, 'Payment submitted', f'A payment of ৳{amount} was submitted for invoice {invoice.invoice_number} and is awaiting admin approval.', '')
+        elif invoice.invoice_type == 'seller_order' and invoice.seller and invoice.seller.user:
+            create_notification(invoice.seller.user, 'Payment submitted', f'A payment of ৳{amount} was submitted for invoice {invoice.invoice_number} and is awaiting admin approval.', '')
         messages.success(request, f'Payment of ৳{amount} submitted successfully and is waiting for admin approval.')
         return redirect('inventory:invoice_detail', invoice_id=invoice.id)
 
@@ -284,6 +376,18 @@ def approve_payment(request, invoice_id):
         invoice.payment_status = 'partial'
 
     invoice.save(update_fields=['payment_status', 'updated_at'])
+    payer_user = None
+    if invoice.invoice_type == 'dealer_stock' and invoice.dealer and invoice.dealer.user:
+        payer_user = invoice.dealer.user
+    elif invoice.invoice_type == 'seller_order' and invoice.seller and invoice.seller.user:
+        payer_user = invoice.seller.user
+    if payer_user:
+        create_notification(
+            payer_user,
+            'Payment approved',
+            f'Admin approved your payment for invoice {invoice.invoice_number}.',
+            ''
+        )
     messages.success(request, f'Invoice {invoice.invoice_number} payment status updated by admin approval.')
     return redirect('inventory:invoice_detail', invoice_id=invoice.id)
 
@@ -312,6 +416,13 @@ def approve_stock_request(request, request_id):
         
         # Create invoice
         invoice = InvoiceGenerator.create_dealer_invoice(stock_request)
+        if stock_request.dealer and stock_request.dealer.user:
+            create_notification(
+                stock_request.dealer.user,
+                'Dealer stock request approved',
+                f'Your stock request for {stock_request.product.name} was approved and invoice {invoice.invoice_number} was created.',
+                ''
+            )
         
         messages.success(request, f"Stock request approved. Invoice {invoice.invoice_number} created.")
     except Exception as e:
@@ -350,6 +461,13 @@ def approve_seller_order(request, order_id):
         
         # Create invoice
         invoice = InvoiceGenerator.create_seller_invoice(seller_order)
+        if seller_order.sales_officer and seller_order.sales_officer.user:
+            create_notification(
+                seller_order.sales_officer.user,
+                'Seller order approved',
+                f'Your order for {seller_order.product.name} was approved by the dealer and invoice {invoice.invoice_number} was created.',
+                ''
+            )
         
         messages.success(request, f"Order approved. Invoice {invoice.invoice_number} created.")
     except Exception as e:

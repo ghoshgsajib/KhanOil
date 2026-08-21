@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from products.models import Category, Product
+from products.models import Category, Product, ProductPackage
 
 
 class ProductCategoryLogicTests(TestCase):
@@ -26,6 +26,32 @@ class ProductCategoryLogicTests(TestCase):
 
         self.assertEqual(product.get_price_for_role('dealer'), Decimal('450.00'))
         self.assertEqual(product.get_price_for_role('seller'), Decimal('520.00'))
+
+    def test_package_role_price_multiplies_by_carton_size(self):
+        category = Category.objects.create(name='🛢️ তেল', code='oil', icon='🛢️', description='Oil')
+        product = Product.objects.create(
+            name='Soybean Oil',
+            code='SOY-12',
+            category=category,
+            unit='L',
+            dealer_price=Decimal('240.00'),
+            seller_price=Decimal('280.00'),
+            base_price=Decimal('250.00'),
+            admin_stock=Decimal('100'),
+        )
+        package = ProductPackage.objects.create(
+            product=product,
+            size='12L',
+            bottles_per_carton=12,
+            carton_weight_kg=Decimal('12.00'),
+            price_per_carton=Decimal('0.00'),
+            cost_price_per_carton=Decimal('0.00'),
+            min_cartons=1,
+            is_active=True,
+        )
+
+        self.assertEqual(package.get_price_for_role('dealer'), Decimal('2880.00'))
+        self.assertEqual(package.get_price_for_role('seller'), Decimal('3360.00'))
 
     def test_product_validation_rules(self):
         category = Category.objects.create(name='🫘 ডাল', code='dal', icon='🫘', description='Pulses')

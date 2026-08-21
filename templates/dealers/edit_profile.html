@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="eyebrow">Dealer account</span>
+      <h1 class="h3 mb-0">Edit Dealer Profile</h1>
+    </div>
+    <a href="{% url 'dealers:profile' %}" class="btn btn-outline-secondary">← Back to profile</a>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Business Name</label>
+            <input type="text" name="name" class="form-control" value="{{ dealer.name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Owner Name</label>
+            <input type="text" name="owner_name" class="form-control" value="{{ dealer.owner_name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ dealer.phone }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ dealer.email }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Division</label>
+            <select name="division" class="form-select">
+              <option value="">Select division</option>
+              {% for division in divisions %}
+                <option value="{{ division.id }}" {% if dealer.division_id == division.id %}selected{% endif %}>{{ division.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">District</label>
+            <select name="district" class="form-select">
+              <option value="">Select district</option>
+              {% for district in districts %}
+                <option value="{{ district.id }}" {% if dealer.district_id == district.id %}selected{% endif %}>{{ district.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Area</label>
+            <select name="area" class="form-select">
+              <option value="">Select area</option>
+              {% for area in areas %}
+                <option value="{{ area.id }}" {% if dealer.area_id == area.id %}selected{% endif %}>{{ area.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" rows="3" required>{{ dealer.address }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Trade License</label>
+            <input type="text" name="trade_license" class="form-control" value="{{ dealer.trade_license }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">VAT Reg</label>
+            <input type="text" name="vat_reg" class="form-control" value="{{ dealer.vat_reg }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Business Photo</label>
+            <input type="file" name="photo" class="form-control" accept="image/*">
+            {% if dealer.photo %}
+              <div class="mt-3">
+                <img src="{{ dealer.photo.url }}" alt="Dealer photo" class="img-thumbnail" style="max-width:220px; max-height:220px; object-fit:cover;">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a href="{% url 'dealers:profile' %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

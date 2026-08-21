@@ -17,6 +17,7 @@
           <div class="d-flex justify-content-between mb-2"><span>Status</span><strong>{{ dealer.status|title }}</strong></div>
           <div class="d-flex justify-content-between mb-2"><span>Dealer Name</span><strong>{{ dealer.name }}</strong></div>
           <div class="d-flex justify-content-between mb-2"><span>Area</span><strong>{{ dealer.area }}</strong></div>
+          <div class="d-flex justify-content-between mb-2"><span>To Admin</span><strong>৳{{ stats.payment_out_due|floatformat:0 }}</strong></div>
           <div class="d-flex justify-content-between"><span>Total Orders</span><strong>{{ stats.total_orders }}</strong></div>
         </div>
       </div>
@@ -92,7 +93,30 @@
         <div class="metric-icon"><i class="bi bi-clock-history"></i></div>
         <div>
           <div class="metric-label">Pending Requests</div>
-          <div class="metric-value">{{ stats.pending_stock }}</div>
+          <div class="metric-value">{{ stats.pending_request_count }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-card p-4 mb-4">
+    <div class="dashboard-header mb-3">
+      <div>
+        <span class="eyebrow">Business note</span>
+        <h2 class="h3 fw-bold mb-1">What is a pending request?</h2>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="surface-card-soft p-3 h-100">
+          <div class="fw-semibold mb-2"><i class="bi bi-arrow-up-right-circle me-2 text-warning"></i>Seller → Dealer</div>
+          <p class="mb-0 text-muted">A seller asks the dealer for stock. The request stays pending until the dealer approves it and the matching invoice is generated.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="surface-card-soft p-3 h-100">
+          <div class="fw-semibold mb-2"><i class="bi bi-arrow-down-left-circle me-2 text-primary"></i>Dealer → Admin</div>
+          <p class="mb-0 text-muted">A dealer asks admin for stock. It remains pending until admin approves it. After approval, the dealer owes admin the invoice amount shown in <strong>To Admin</strong>.</p>
         </div>
       </div>
     </div>

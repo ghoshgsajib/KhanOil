@@ -225,27 +225,49 @@ class ProductPackage(models.Model):
     class Meta:
         ordering = ['product', 'size']
 
+    def get_unit_price_for_role(self, role):
+        if role == 'dealer':
+            return self.product.dealer_price or self.price_per_carton or 0
+        if role == 'seller':
+            return self.product.seller_price or self.price_per_carton or 0
+        return self.price_per_carton or 0
+
+    def get_carton_total_for_role(self, role):
+        unit_price = self.get_unit_price_for_role(role)
+        if self.bottles_per_carton and self.bottles_per_carton > 1:
+            return (unit_price * self.bottles_per_carton)
+        if self.price_per_carton:
+            return self.price_per_carton
+        return unit_price
+
     def get_role_prices(self):
         return {
-            'dealer': self.product.dealer_price or self.price_per_carton,
-            'seller': self.product.seller_price or self.price_per_carton,
+            'dealer': self.get_carton_total_for_role('dealer'),
+            'seller': self.get_carton_total_for_role('seller'),
             'admin': {
-                'dealer': self.product.dealer_price or self.price_per_carton,
-                'seller': self.product.seller_price or self.price_per_carton,
+                'dealer': self.get_carton_total_for_role('dealer'),
+                'seller': self.get_carton_total_for_role('seller'),
             },
         }
 
     def get_price_for_role(self, role):
         if role == 'dealer':
-            return self.product.dealer_price or self.price_per_carton
+            return self.get_carton_total_for_role('dealer')
         if role == 'seller':
-            return self.product.seller_price or self.price_per_carton
+            return self.get_carton_total_for_role('seller')
         if role == 'admin':
             return {
-                'dealer': self.product.dealer_price or self.price_per_carton,
-                'seller': self.product.seller_price or self.price_per_carton,
+                'dealer': self.get_carton_total_for_role('dealer'),
+                'seller': self.get_carton_total_for_role('seller'),
             }
         return None
+
+    def save(self, *args, **kwargs):
+        if self.bottles_per_carton and self.bottles_per_carton > 1:
+            unit_price = self.product.dealer_price or self.price_per_carton or 0
+            if unit_price and not self.price_per_carton:
+                self.price_per_carton = unit_price * self.bottles_per_carton
+        super().save(*args, **kwargs)
 
     def get_display_size(self):
         return self.size or ''

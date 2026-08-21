@@ -8,25 +8,50 @@
   </div>
 
   <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="card h-100">
+        <div class="card-body text-center p-4">
+          {% if dealer.photo %}
+            <img src="{{ dealer.photo.url }}" alt="{{ dealer.name }}" class="img-fluid rounded-circle shadow-sm mb-3" style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #f5f6fa;">
+          {% else %}
+            <div class="d-flex align-items-center justify-content-center rounded-circle bg-light shadow-sm mb-3" style="width:180px;height:180px;margin:0 auto;color:#6b7280;font-weight:600;">
+              No Photo
+            </div>
+          {% endif %}
+          <h4 class="card-title mb-1">{{ dealer.name }}</h4>
+          <div class="text-muted mb-3">{{ dealer.owner_name }}</div>
+          <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2">{{ dealer.status|title }}</span>
+        </div>
+      </div>
+    </div>
+
     <div class="col-12 col-lg-7">
-      <div class="card">
+      <div class="card h-100">
         <div class="card-body">
-          <h4 class="card-title">{{ dealer.name }}</h4>
-          <p class="mb-1"><strong>Owner:</strong> {{ dealer.owner_name }}</p>
-          <p class="mb-1"><strong>Email:</strong> {{ dealer.email }}</p>
-          <p class="mb-1"><strong>Phone:</strong> {{ dealer.phone }}</p>
-          <p class="mb-1"><strong>Division:</strong> {{ dealer.division }}</p>
-          <p class="mb-1"><strong>District:</strong> {{ dealer.district }}</p>
-          <p class="mb-1"><strong>Area:</strong> {{ dealer.area }}</p>
-          <p class="mb-1"><strong>Trade license:</strong> {{ dealer.trade_license }}</p>
-          <p class="mb-1"><strong>VAT reg:</strong> {{ dealer.vat_reg }}</p>
-          <p class="mb-1"><strong>Status:</strong> {{ dealer.status|title }}</p>
-          <p class="mb-0"><small class="text-muted">Requested: {{ dealer.created_at|date:'Y-m-d' }}</small></p>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="card-title mb-0">Business Details</h4>
+            {% if not viewing_as_public %}
+              <a href="{% url 'dealers:edit_profile' %}" class="btn btn-primary btn-sm rounded-pill">Edit Profile</a>
+            {% endif %}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6"><strong>Owner:</strong><div class="text-muted">{{ dealer.owner_name }}</div></div>
+            <div class="col-md-6"><strong>Email:</strong><div class="text-muted">{{ dealer.email }}</div></div>
+            <div class="col-md-6"><strong>Phone:</strong><div class="text-muted">{{ dealer.phone }}</div></div>
+            <div class="col-md-6"><strong>Trade License:</strong><div class="text-muted">{{ dealer.trade_license|default:'—' }}</div></div>
+            <div class="col-md-6"><strong>VAT Reg:</strong><div class="text-muted">{{ dealer.vat_reg|default:'—' }}</div></div>
+            <div class="col-md-6"><strong>Status:</strong><div class="text-muted">{{ dealer.status|title }}</div></div>
+            <div class="col-md-12"><strong>Address:</strong><div class="text-muted">{{ dealer.address }}</div></div>
+            <div class="col-md-4"><strong>Division:</strong><div class="text-muted">{{ dealer.division|default:'—' }}</div></div>
+            <div class="col-md-4"><strong>District:</strong><div class="text-muted">{{ dealer.district|default:'—' }}</div></div>
+            <div class="col-md-4"><strong>Area:</strong><div class="text-muted">{{ dealer.area|default:'—' }}</div></div>
+            <div class="col-md-12"><small class="text-muted">Requested: {{ dealer.created_at|date:'Y-m-d' }}</small></div>
+          </div>
 
           {% if not viewing_as_public %}
-            <div class="mt-3">
-              <a href="{% url 'dealers:dashboard' %}" class="btn btn-primary me-2">Open Dashboard</a>
-              <a href="{% url 'dealers:request_dealership' %}" class="btn btn-outline-primary">Edit Request</a>
+            <div class="mt-4 d-flex flex-wrap gap-2">
+              <a href="{% url 'dealers:dashboard' %}" class="btn btn-primary">Open Dashboard</a>
+              <a href="{% url 'dealers:request_dealership' %}" class="btn btn-outline-primary">Update Request</a>
             </div>
           {% endif %}
         </div>
@@ -37,10 +62,10 @@
       <div class="card">
         <div class="card-body">
           {% if not viewing_as_public %}
-            <h5 class="card-title">Quick Actions</h5>
-            <div class="d-grid gap-2">
-              <a class="btn btn-outline-primary" href="{% url 'orders:invoice_list' %}">View Dealer Invoices</a>
-              <a class="btn btn-outline-primary" href="{% url 'dealers:seller_list' %}">Manage Sales Officers</a>
+            <h5 class="card-title mb-0">Quick Actions</h5>
+            <div class="d-grid gap-2 mt-2">
+              <a class="btn btn-outline-primary" href="{% url 'inventory:invoice_list' %}">View Dealer Invoices</a>
+              <a class="btn btn-outline-primary" href="{% url 'dealers:sales_officers' %}">Manage Sales Officers</a>
               <a class="btn btn-outline-primary" href="{% url 'dealers:product_list' %}">Product Catalogue</a>
               <a class="btn btn-outline-primary" href="{% url 'dealers:stock_list' %}">Dealer Stock</a>
               <a class="btn btn-outline-primary" href="{% url 'dealers:request_dealership' %}">Update Dealership Request</a>
@@ -48,16 +73,6 @@
             <hr>
           {% endif %}
 
-          <h6>Recent Shops</h6>
-          {% if shops %}
-            <ul class="list-unstyled mb-3">
-              {% for shop in shops %}
-                <li class="py-1">{{ shop.name }} <small class="text-muted">({{ shop.area }})</small></li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <p>No shops yet.</p>
-          {% endif %}
 
           <h6>Recent Orders</h6>
           {% if orders %}

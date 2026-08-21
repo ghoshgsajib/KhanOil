@@ -19,7 +19,7 @@
         <div class="text-end">
           <div class="fw-bold mb-2">Invoice #{{ invoice.invoice_number }}</div>
           <div class="text-muted small">Date: {{ invoice.issue_date|date:'d M, Y' }}</div>
-          <div class="text-muted small">{% if invoice.invoice_type == 'seller_order' %}Type: Stock OUT (Dealer → Seller){% else %}Type: Stock IN (Admin → Dealer){% endif %}</div>
+          <div class="text-muted small">{{ stock_flow }} • {{ payment_flow }}</div>
         </div>
       </div>
 

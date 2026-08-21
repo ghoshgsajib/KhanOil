@@ -48,7 +48,7 @@ class CompanyProfile(models.Model):
     website = models.CharField(max_length=255, default='standardvegetableoil.com')
     hotline = models.CharField(max_length=50, default='+88 01866-241225')
     price_list_date = models.DateField(null=True, blank=True)
-    chairman_name = models.CharField(max_length=200, default='Chairman Sir')
+    chairman_name = models.CharField(max_length=200, default='Ariful Islam Khan')
     chairman_message = models.TextField(default='Welcome to Standard Vegetable Oil. We are committed to providing safe, nutritious, and affordable edible oils to families, shops, dealers, and sellers across the region.')
     chairman_image = models.ImageField(upload_to='products/images/', default='products/images/charirman.jpeg')
     footer_text = models.CharField(max_length=255, default='© 2026 Standard Vegetable Oil. All rights reserved.')

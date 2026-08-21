@@ -6,6 +6,7 @@ from . import views_public
 app_name = 'dealers'
 
 urlpatterns = [
+    path('', views.dealer_dashboard, name='index'),
     path('signup/', views_public.dealer_signup, name='signup'),
     path('request-dealership/', views_public.request_dealership, name='request_dealership'),
     path('request-submitted/', views_public.request_submitted, name='request_submitted'),
@@ -17,6 +18,8 @@ urlpatterns = [
     path('products/<int:package_id>/request/', views.product_request_from_dealer, name='product_request'),
     path('products/<int:package_id>/receive-from-seller/', views.receive_from_seller, name='receive_from_seller'),
     path('quick-stats/', views.quick_stats, name='quick_stats'),
+    path('profile/', views_public.profile, name='profile'),
+    path('profile/edit/', views_public.edit_profile, name='edit_profile'),
     path('view/<int:dealer_id>/', views_public.dealer_public_profile, name='public_profile'),
     path('sales-officers/', views.dealer_sales_officers, name='sales_officers'),
     path('seller/<int:seller_id>/orders/', views.seller_orders, name='seller_orders'),
