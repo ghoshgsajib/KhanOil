@@ -1,6 +1,32 @@
 {% extends 'base.html' %}
+{% block extra_head %}
+<style>
+  .admin-products-page { --admin-ink: #102a43; --admin-teal: #087f8c; --admin-mint: #e6fffa; --admin-line: #d9e2ec; }
+  .admin-products-page .admin-create-card { border: 1px solid var(--admin-line); border-radius: 20px; box-shadow: 0 18px 42px rgba(16, 42, 67, .1); overflow: hidden; }
+  .admin-products-page .admin-create-header { padding: 1.35rem 1.4rem; background: linear-gradient(135deg, #102a43, #176b87); color: #fff; }
+  .admin-products-page .admin-create-header-inner { display: flex; align-items: center; gap: .85rem; }
+  .admin-products-page .admin-create-icon { width: 45px; height: 45px; display: grid; place-items: center; border-radius: 13px; background: rgba(255,255,255,.16); font-size: 1.35rem; }
+  .admin-products-page .admin-kicker { display: block; color: #b7f0e5; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .admin-products-page .admin-create-header h3 { font-size: 1.35rem; letter-spacing: 0; }
+  .admin-products-page .admin-form-body { padding: 1.35rem; background: #fff; }
+  .admin-products-page .admin-field { margin-bottom: 1rem; }
+  .admin-products-page .admin-field label { display: flex; align-items: center; gap: .45rem; color: var(--admin-ink); font-size: .82rem; font-weight: 800; margin-bottom: .42rem; }
+  .admin-products-page .admin-field label i { color: var(--admin-teal); font-size: .95rem; }
+  .admin-products-page .admin-field input, .admin-products-page .admin-field select, .admin-products-page .admin-field textarea { border-radius: 11px; border-color: var(--admin-line); min-height: 44px; }
+  .admin-products-page .admin-field textarea { min-height: 88px; }
+  .admin-products-page .admin-field input:focus, .admin-products-page .admin-field select:focus, .admin-products-page .admin-field textarea:focus { border-color: var(--admin-teal); box-shadow: 0 0 0 .2rem rgba(8,127,140,.12); }
+  .admin-products-page .admin-carton-card { border: 1px solid #b7e4de !important; background: linear-gradient(145deg, #f1fffc, #f7fbff) !important; border-radius: 16px !important; }
+  .admin-products-page .admin-carton-card h6 { color: var(--admin-ink); }
+  .admin-products-page .admin-summary-card { border: 1px solid var(--admin-line) !important; border-radius: 12px !important; }
+  .admin-products-page .admin-summary-card .value { font-size: 1.15rem; }
+  .admin-products-page .admin-save-btn { min-height: 48px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #087f8c, #0b7285); box-shadow: 0 12px 22px rgba(8,127,140,.2); }
+  .admin-products-page .admin-save-btn:hover { background: linear-gradient(135deg, #076b76, #095c6b); transform: translateY(-1px); }
+  .admin-products-page .admin-info-alert { border-left: 4px solid #087f8c !important; background: #edfffb; color: #164e63; }
+  @media (max-width: 575.98px) { .admin-products-page .admin-form-body { padding: 1rem; } .admin-products-page .admin-create-header { padding: 1.1rem; } }
+</style>
+{% endblock %}
 {% block content %}
-<div class="container app-container">
+<div class="container app-container admin-products-page">
   <div class="dashboard-header mb-4">
     <div>
       <span class="eyebrow">Operations dashboard</span>
@@ -16,7 +42,7 @@
     </div>
   </div>
 
-  <div class="alert alert-info border-0 shadow-sm rounded-4 mb-4">
+  <div class="alert admin-info-alert border-0 shadow-sm rounded-4 mb-4">
     <strong>Where products appear:</strong> admin adds the product once, and both dealers and sellers see the same product/package list with their own role-based prices and the same category tabs like CHAL, DAL, OIL, and OTHERS.
   </div>
 
@@ -42,20 +68,26 @@
 
   <div class="row g-4">
     <div class="col-lg-5">
-      <div class="panel-card" id="add-product-form">
-        <div class="panel-header panel-header-primary">
-          <div>
-            <span class="small text-uppercase text-white-50">Create</span>
-            <h3 class="mb-0">Add Product</h3>
+      <div class="panel-card admin-create-card" id="add-product-form">
+        <div class="admin-create-header">
+          <div class="admin-create-header-inner">
+            <div class="admin-create-icon"><i class="bi bi-box-seam"></i></div>
+            <div>
+              <span class="admin-kicker">Catalog setup</span>
+              <h3 class="mb-0">Add a new product</h3>
+            </div>
           </div>
         </div>
-        <div class="panel-body">
+        <div class="panel-body admin-form-body">
           <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            {% for field in form %}
-              {% if field.name != 'bottles_per_carton' %}
-                <div class="mb-3">
-                  <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                        {% for field in form %}
+              {% if field.name != 'bottles_per_carton' and field.name != 'total_cartons' %}
+                <div class="admin-field">
+                  <label for="{{ field.id_for_label }}">
+                    {% if field.name == 'name' %}<i class="bi bi-tag"></i>{% elif field.name == 'code' %}<i class="bi bi-upc-scan"></i>{% elif field.name == 'category' %}<i class="bi bi-grid"></i>{% elif field.name == 'image' %}<i class="bi bi-image"></i>{% elif field.name == 'dealer_price' or field.name == 'seller_price' or field.name == 'base_price' %}<i class="bi bi-cash-coin"></i>{% elif field.name == 'admin_stock' %}<i class="bi bi-boxes"></i>{% elif field.name == 'is_active' %}<i class="bi bi-toggle-on"></i>{% else %}<i class="bi bi-pencil-square"></i>{% endif %}
+                    {{ field.label }}
+                  </label>
                   {{ field }}
                   {% if field.help_text %}
                     <div class="form-text mt-1">{{ field.help_text }}</div>
@@ -67,14 +99,21 @@
               {% endif %}
             {% endfor %}
 
-            <div class="card border-0 bg-light rounded-4 mb-3">
+            <div class="card admin-carton-card border-0 mb-3">
               <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <h6 class="mb-0 fw-bold">Carton pricing</h6>
                   <span class="badge text-bg-primary rounded-pill">Unit price × carton quantity</span>
                 </div>
                 <div class="row g-2">
-                  <div class="col-12">
+                  <div class="col-md-6">
+                    <label for="id_total_cartons" class="form-label fw-semibold">Total cartons in admin stock</label>
+                    {{ form.total_cartons }}
+                    {% if form.total_cartons.help_text %}
+                      <div class="form-text mt-1">{{ form.total_cartons.help_text }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-6">
                     <label for="id_bottles_per_carton" class="form-label fw-semibold">Bottles / packets per carton</label>
                     {{ form.bottles_per_carton }}
                     {% if form.bottles_per_carton.errors %}
@@ -85,24 +124,26 @@
                     {% endif %}
                   </div>
                 </div>
+                <div class="mt-2 small text-muted">Total units in admin stock</div>
+                <div class="fw-bold" id="total-units-preview">0</div>
                 <div class="mt-3 row g-2">
                   <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
+                    <div class="admin-summary-card border p-2 bg-white h-100">
                       <div class="small text-muted">Dealer carton total</div>
-                      <div class="fw-bold text-primary" id="dealer-carton-total">৳0.00</div>
+                      <div class="fw-bold text-primary value" id="dealer-carton-total">৳0.00</div>
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
+                    <div class="admin-summary-card border p-2 bg-white h-100">
                       <div class="small text-muted">Seller carton total</div>
-                      <div class="fw-bold text-success" id="seller-carton-total">৳0.00</div>
+                      <div class="fw-bold text-success value" id="seller-carton-total">৳0.00</div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">Save Product</button>
+            <button type="submit" class="btn admin-save-btn text-white w-100 py-2 fw-semibold"><i class="bi bi-check2-circle me-2"></i>Save Product</button>
           </form>
 
           <script>
@@ -110,6 +151,8 @@
               const dealerInput = document.getElementById('id_dealer_price');
               const sellerInput = document.getElementById('id_seller_price');
               const cartonInput = document.getElementById('id_bottles_per_carton');
+              const totalCartonsInput = document.getElementById('id_total_cartons');
+              const totalUnitsPreview = document.getElementById('total-units-preview');
               const dealerTotal = document.getElementById('dealer-carton-total');
               const sellerTotal = document.getElementById('seller-carton-total');
 
@@ -121,12 +164,14 @@
                 const dealerUnit = parseFloat(dealerInput && dealerInput.value ? dealerInput.value : 0) || 0;
                 const sellerUnit = parseFloat(sellerInput && sellerInput.value ? sellerInput.value : 0) || 0;
                 const cartons = parseInt(cartonInput && cartonInput.value ? cartonInput.value : 1, 10) || 1;
+                const totalCartons = parseFloat(totalCartonsInput && totalCartonsInput.value ? totalCartonsInput.value : 0) || 0;
 
                 dealerTotal.textContent = formatCurrency(dealerUnit * cartons);
                 sellerTotal.textContent = formatCurrency(sellerUnit * cartons);
+                totalUnitsPreview.textContent = Number(totalCartons * cartons).toFixed(2);
               }
 
-              [dealerInput, sellerInput, cartonInput].forEach(function (field) {
+              [dealerInput, sellerInput, cartonInput, totalCartonsInput].forEach(function (field) {
                 if (field) {
                   field.addEventListener('input', updateTotals);
                   field.addEventListener('change', updateTotals);

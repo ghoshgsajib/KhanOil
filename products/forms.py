@@ -13,6 +13,12 @@ class ProductForm(forms.ModelForm):
         help_text='How many bottles/packets are in one carton?',
         widget=forms.NumberInput(attrs={'placeholder': '12'}),
     )
+    total_cartons = forms.DecimalField(
+        min_value=0,
+        initial=0,
+        help_text='How many cartons are currently in admin stock?',
+        widget=forms.NumberInput(attrs={'placeholder': '0', 'step': '0.01'}),
+    )
 
     class Meta:
         model = Product
@@ -28,6 +34,7 @@ class ProductForm(forms.ModelForm):
             'dealer_price',
             'seller_price',
             'bottles_per_carton',
+            'total_cartons',
             'admin_stock',
             'is_active',
         ]
@@ -42,6 +49,9 @@ class ProductForm(forms.ModelForm):
         self.fields['dealer_price'].help_text = 'Unit price per bottle / packet for dealer pricing.'
         self.fields['seller_price'].help_text = 'Unit price per bottle / packet for seller pricing.'
         self.fields['base_price'].help_text = 'Optional admin base price.'
+        self.fields['admin_stock'].label = 'Calculated total units'
+        self.fields['admin_stock'].help_text = 'Automatically calculated as total cartons × bottles/packets per carton.'
+        self.fields['admin_stock'].widget.attrs['readonly'] = True
         self.fields['bottles_per_carton'].widget.attrs.update({'class': 'form-control'})
         self.fields['dealer_price'].widget.attrs.update({'class': 'form-control'})
         self.fields['seller_price'].widget.attrs.update({'class': 'form-control'})
@@ -51,9 +61,12 @@ class ProductForm(forms.ModelForm):
         dealer_price = cleaned_data.get('dealer_price')
         seller_price = cleaned_data.get('seller_price')
         bottles_per_carton = cleaned_data.get('bottles_per_carton')
+        total_cartons = cleaned_data.get('total_cartons')
 
         if bottles_per_carton is not None and bottles_per_carton <= 0:
             self.add_error('bottles_per_carton', 'Carton quantity must be at least 1.')
+        if total_cartons is not None and total_cartons < 0:
+            self.add_error('total_cartons', 'Total cartons cannot be negative.')
         if dealer_price is not None and dealer_price <= 0:
             self.add_error('dealer_price', 'Dealer price must be greater than 0.')
         if seller_price is not None and seller_price <= 0:
@@ -83,4 +96,9 @@ class ProductForm(forms.ModelForm):
                 min_cartons=1,
                 is_active=True,
             )
+        total_cartons = self.cleaned_data.get('total_cartons') or 0
+        bottles_per_carton = self.cleaned_data.get('bottles_per_carton') or 1
+        product.admin_stock_cartons = total_cartons
+        product.admin_stock = total_cartons * bottles_per_carton
+        product.save(update_fields=['admin_stock_cartons', 'admin_stock', 'updated_at'])
         return product
