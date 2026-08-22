@@ -8,6 +8,8 @@ from decimal import Decimal
 from datetime import timedelta
 from django.http import JsonResponse, HttpResponseForbidden
 from django.urls import reverse
+from django.conf import settings
+import os
 
 from .models import Dealer, ProductRequest
 from sales_officers.models import SalesOfficer
@@ -27,6 +29,16 @@ def _is_admin_user(user):
     profile = getattr(user, 'profile', None)
     role = getattr(profile, 'role', None)
     return bool(user.is_superuser or user.is_staff or role == 'admin')
+
+
+def _get_product_image_url(product):
+    image = getattr(product, 'image', None)
+    if image and getattr(image, 'name', None):
+        image_path = os.path.join(settings.MEDIA_ROOT, image.name)
+        if os.path.exists(image_path) and os.path.getsize(image_path) > 1024:
+            return image.url
+
+    return ''
 
 
 @login_required
@@ -121,6 +133,9 @@ def dealer_dashboard(request):
         pending_sellers = pending_sellers.filter(division=dealer.division)
 
     # Product list with per-package stock for this dealer (for quick dashboard view)
+    import os
+    from django.conf import settings
+
     product_data = []
     products = Product.objects.filter(is_active=True).prefetch_related('packages')
     for product in products:
@@ -128,13 +143,39 @@ def dealer_dashboard(request):
         for p in product.packages.filter(is_active=True):
             stock_agg = StockEntry.objects.filter(package=p, dealer=dealer).aggregate(total=Sum('quantity_cartons'))
             stock_qty = stock_agg.get('total') or 0
+            # include stock helper fields for badges used in template (safe defaults)
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
                 'price': p.price_per_carton,
                 'cost': p.cost_price_per_carton,
+                'stock_in': 0,
+                'stock_out': 0,
+                'pending_stock': 0,
+                'current_stock': stock_qty,
             })
-        product_data.append({'product': product, 'packages': pkgs})
+
+        # Determine best image to show: prefer real product image file larger than 1KB, otherwise use a nicer placeholder
+        image_url = None
+        try:
+            img_field = getattr(product, 'image', None)
+            if img_field and getattr(img_field, 'name', None):
+                media_path = os.path.join(settings.MEDIA_ROOT, img_field.name)
+                if os.path.exists(media_path) and os.path.getsize(media_path) > 1024:
+                    image_url = img_field.url
+        except Exception:
+            image_url = None
+
+        if not image_url:
+            # fallback to a default placeholder (use company logo or static placeholder if available)
+            # prefer company logo in media if present
+            default_logo = os.path.join(settings.MEDIA_ROOT, 'products', 'images', 'company_LOGO.jpeg')
+            if os.path.exists(default_logo):
+                image_url = '/media/products/images/company_LOGO.jpeg'
+            else:
+                image_url = '/static/img/product-placeholder.png'
+
+        product_data.append({'product': product, 'packages': pkgs, 'image_url': image_url})
 
     # Orders grouped by status for quick actions
     orders_by_status = {
@@ -355,19 +396,25 @@ def dealer_products(request):
             pending_stock = ProductRequest.objects.filter(dealer=dealer, product_package=p, status='pending').aggregate(total=Sum('requested_cartons'))['total'] or 0
             p.display_price = p.get_price_for_role('dealer')
             p.price_label = 'Dealer Price'
+            individual_price = p.get_unit_price_for_role('dealer')
+            carton_price = p.get_price_for_role('dealer')
             pkgs.append({
                 'package': p,
                 'stock_qty': stock_qty,
+                'total_units': stock_qty * p.bottles_per_carton,
+                'total_value': stock_qty * carton_price,
                 'stock_in': stock_in,
                 'stock_out': stock_out,
                 'pending_stock': pending_stock,
                 'current_stock': stock_qty,
-                'price': p.get_price_for_role('dealer'),
+                'individual_price': individual_price,
+                'price': carton_price,
                 'cost': p.cost_price_per_carton,
             })
         product_data.append({
             'product': product,
             'packages': pkgs,
+            'image_url': _get_product_image_url(product),
         })
 
     # fetch pending product requests created by sellers for quick receive actions

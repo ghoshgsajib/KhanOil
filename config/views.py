@@ -270,7 +270,11 @@ def approve_product_request(request, request_id):
     invoice = Invoice.objects.filter(dealer_stock_request=stock_request).first()
     if not invoice:
         try:
-            invoice = InvoiceGenerator.create_dealer_invoice(stock_request, created_by=request.user)
+            invoice = InvoiceGenerator.create_dealer_invoice(
+                stock_request,
+                created_by=request.user,
+                product_package=pr.product_package,
+            )
             invoice.issuer = request.user
             invoice.save(update_fields=['issuer', 'updated_at'])
         except Exception as exc:

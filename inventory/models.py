@@ -4,7 +4,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from dealers.models import Dealer
-from products.models import Product
+from products.models import Product, ProductPackage
 import uuid
 
 
@@ -112,6 +112,7 @@ class Invoice(models.Model):
     
     # Links to source transactions
     dealer_stock_request = models.OneToOneField(DealerStockRequest, on_delete=models.SET_NULL, null=True, blank=True)
+    product_package = models.ForeignKey(ProductPackage, on_delete=models.PROTECT, null=True, blank=True, related_name='invoices')
     seller_order = models.OneToOneField(SellerOrder, on_delete=models.SET_NULL, null=True, blank=True)
     source_order = models.OneToOneField('orders.Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='inventory_invoice')
     
@@ -171,6 +172,19 @@ class Invoice(models.Model):
     def balance_due(self):
         """Amount still owed"""
         return max(self.total_amount - self.amount_paid, 0)
+
+    @property
+    def display_package(self):
+        if self.product_package_id:
+            return self.product_package
+        return self.product.packages.filter(is_active=True).first()
+
+    @property
+    def individual_price(self):
+        package = self.display_package
+        if package and package.bottles_per_carton:
+            return self.unit_price / package.bottles_per_carton
+        return self.unit_price
 
     def update_payment_status(self):
         """Keep payment submissions in the admin review queue until approval.

@@ -116,8 +116,11 @@
             <div class="row g-3">
               <div class="col-md-6"><strong>Product:</strong> {{ invoice.product.name }}</div>
               <div class="col-md-6"><strong>Category:</strong> {{ invoice.product.category.name|default:'General' }}</div>
-              <div class="col-md-6"><strong>Quantity:</strong> {{ invoice.quantity }}</div>
-              <div class="col-md-6"><strong>Unit Price:</strong> ৳{{ invoice.unit_price|floatformat:2 }}</div>
+              <div class="col-md-6"><strong>Quantity:</strong> {{ invoice.quantity }} carton(s)</div>
+              <div class="col-md-6"><strong>Package:</strong> {{ invoice.display_package.size|default:'Not set' }}</div>
+              <div class="col-md-6"><strong>Bottles / Carton:</strong> {{ invoice.display_package.bottles_per_carton|default:'Not set' }}</div>
+              <div class="col-md-6"><strong>Carton Price:</strong> ৳{{ invoice.unit_price|floatformat:2 }}</div>
+              <div class="col-md-6"><strong>Individual Price:</strong> ৳{{ invoice.individual_price|floatformat:2 }}</div>
               <div class="col-md-6"><strong>Total:</strong> ৳{{ invoice.total_amount|floatformat:2 }}</div>
               <div class="col-md-6"><strong>Payment Status:</strong> {{ invoice.payment_status|title }}</div>
             </div>

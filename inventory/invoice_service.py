@@ -57,8 +57,9 @@ class InvoiceGenerator:
         return package, quantity
 
     @classmethod
-    def create_dealer_invoice(cls, request_obj, created_by=None):
-        product_package, quantity_raw = cls._resolve_package_and_quantity(request_obj)
+    def create_dealer_invoice(cls, request_obj, created_by=None, product_package=None):
+        resolved_package, quantity_raw = cls._resolve_package_and_quantity(request_obj)
+        product_package = product_package or resolved_package
         dealer = getattr(request_obj, 'dealer', None)
         if product_package is None or dealer is None:
             raise ValueError('A valid dealer stock request is required to generate an invoice.')
@@ -77,6 +78,7 @@ class InvoiceGenerator:
             seller=None,
             issuer=created_by,
             dealer_stock_request=dealer_stock_request,
+            product_package=product_package,
             product=product,
             quantity=quantity,
             unit_price=unit_price,

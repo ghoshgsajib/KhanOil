@@ -7,9 +7,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse, HttpResponse
+from django.template.loader import render_to_string
 from django.db.models import Q, Sum
 from decimal import Decimal
 import json
+
+try:
+    from xhtml2pdf import pisa
+except ImportError:
+    pisa = None
 
 from .models import Invoice, DealerStockRequest, SellerOrder
 from .invoice_service import InvoiceGenerator
@@ -237,7 +243,8 @@ def invoice_print(request, invoice_id):
 @login_required
 @require_http_methods(["GET"])
 def invoice_pdf(request, invoice_id):
-    """Download/preview invoice as a printable HTML document."""
+    """Generate a downloadable PDF invoice."""
+
     invoice = get_object_or_404(Invoice, id=invoice_id)
 
     user = request.user
@@ -254,10 +261,29 @@ def invoice_pdf(request, invoice_id):
             except SalesOfficer.DoesNotExist:
                 return HttpResponse("Unauthorized", status=403)
 
-    context = {'invoice': invoice, 'print_mode': True}
+    if pisa is None:
+        return HttpResponse('PDF generation package is not installed. Install xhtml2pdf.', status=500)
+
+    if invoice.invoice_type == 'dealer_stock':
+        stock_flow = 'Stock IN • Admin → Dealer'
+        payment_flow = 'Dealer pays Admin'
+    else:
+        stock_flow = 'Stock OUT • Dealer → Seller'
+        payment_flow = 'Seller pays Dealer'
+
+    context = {
+        'invoice': invoice,
+        'print_mode': True,
+        'stock_flow': stock_flow,
+        'payment_flow': payment_flow,
+    }
     context.update(_company_context())
-    response = render(request, 'inventory/invoice_print.html', context)
-    response['Content-Disposition'] = f'inline; filename="invoice_{invoice.invoice_number}.html"'
+    html = render_to_string('inventory/invoice_print.html', context, request=request)
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="invoice_{invoice.invoice_number}.pdf"'
+    pisa_status = pisa.CreatePDF(html, dest=response)
+    if pisa_status.err:
+        return HttpResponse('Error generating PDF', status=500)
     return response
 
 

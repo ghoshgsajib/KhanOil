@@ -32,9 +32,12 @@
             <div style="padding:16px;">
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08rem;color:#64748b;margin-bottom:8px;">{{ item.category_icon }} {{ item.product.category.name|default:'Others' }}</div>
               <h2 style="margin:0 0 8px;font-size:18px;">{{ item.product.name }}</h2>
-              <p style="margin:0 0 6px;"><strong>Size:</strong> {{ item.size }}</p>
-              <p style="margin:0 0 6px;"><strong>{{ item.price_label }}:</strong> ৳{{ item.display_price|default:'0' }}</p>
-              <p style="margin:0 0 6px;"><strong>Stock:</strong> {{ item.product.admin_stock|default:'0' }}</p>
+              <p style="margin:0 0 6px;"><strong>Package:</strong> {{ item.size }}</p>
+              <p style="margin:0 0 6px;"><strong>Bottles / Carton:</strong> {{ item.bottles_per_carton }}</p>
+              <p style="margin:0 0 6px;"><strong>Individual Price:</strong> ৳{{ item.product.seller_price|floatformat:2 }}</p>
+              <p style="margin:0 0 6px;"><strong>Carton Price:</strong> ৳{{ item.display_price|floatformat:2 }}</p>
+              <p style="margin:0 0 6px;"><strong>Available:</strong> {{ item.product.admin_stock|floatformat:0 }} unit(s)</p>
+              <p style="margin:0 0 12px;"><strong>Carton Quantity:</strong> {{ item.product.admin_stock|floatformat:0 }} unit(s) / {{ item.bottles_per_carton }} bottles per carton</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <a href="{% url 'sellers:product_order' item.pk %}" style="display:inline-block;padding:8px 12px;background:#16a34a;color:#fff;border-radius:999px;text-decoration:none;">Order Now</a>
                 <a href="{% url 'sellers:product_request' item.pk %}" style="display:inline-block;padding:8px 12px;background:#f59e0b;color:#fff;border-radius:999px;text-decoration:none;">Request to Dealer</a>

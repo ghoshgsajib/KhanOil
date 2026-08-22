@@ -45,13 +45,11 @@
         <div class="card mb-3 shadow-sm">
             <div class="card-body">
                 <div class="d-flex gap-3 align-items-center">
-                    {% if entry.product.image %}
-                        <div class="position-relative" style="width:84px;height:84px;">
-                          <img src="{{ entry.product.image.url }}" alt="{{ entry.product.name }}" style="width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid #ddd;" />
-                        </div>
-                    {% else %}
-                        <div style="width:84px;height:84px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #ddd;" class="position-relative">No Image</div>
-                    {% endif %}
+                    <div class="position-relative" style="width:84px;height:84px;">
+                      {% if entry.image_url %}
+                        <img src="{{ entry.image_url }}" alt="{{ entry.product.name }}" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid #ddd;" onerror="this.onerror=null;this.style.display='none'" />
+                      {% endif %}
+                    </div>
                     <div class="flex-grow-1">
                         <div class="d-flex align-items-start justify-content-between">
                           <div>
@@ -67,9 +65,11 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Package</th>
-                                <th class="text-end">Your Price</th>
-                                <th class="text-end">Cost</th>
-                                <th class="text-end">Available Stock</th>
+                                <th class="text-end">Individual Price</th>
+                                <th class="text-end">Carton Price</th>
+                                <th class="text-end">Available Cartons</th>
+                                <th class="text-end">Total Units</th>
+                                <th class="text-end">Stock Value</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -85,9 +85,11 @@
                                             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Current: {{ pkg.current_stock }}</span>
                                         </div>
                                     </td>
-                                    <td class="text-end fw-semibold">৳{{ pkg.price }}</td>
-                                    <td class="text-end">{% if pkg.cost|floatformat:2 and pkg.cost|floatformat:2 != '0.00' %}৳{{ pkg.cost }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
-                                    <td class="text-end">{{ pkg.stock_qty }}</td>
+                                    <td class="text-end fw-semibold">৳{{ pkg.individual_price|floatformat:2 }}</td>
+                                    <td class="text-end">৳{{ pkg.price|floatformat:2 }}</td>
+                                    <td class="text-end">{{ pkg.stock_qty }} carton(s)</td>
+                                    <td class="text-end">{{ pkg.total_units }}</td>
+                                    <td class="text-end">৳{{ pkg.total_value|floatformat:2 }}</td>
                                     <td class="text-end">
                                         <a href="{% url 'dealers:product_request' pkg.package.pk %}" class="btn btn-sm btn-warning ajax-modal">Request Stock</a>
                                     </td>

@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block content %}
 <div class="container app-container">
   <div class="dashboard-header mb-4">
@@ -67,52 +67,53 @@
 
   <div class="row g-4 mb-4">
     <div class="col-lg-6">
-      <div class="panel-card">
+      <div class="shop-setup-card">
         <div class="panel-header panel-header-primary">
           <div>
-            <span class="small text-uppercase text-white-50">Setup</span>
-            <h3 class="mb-0">Create Shop</h3>
+            <span class="shop-setup-kicker"><i class="bi bi-shop-window me-1"></i>Shop setup</span>
+            <h3 class="mb-1">Create Shop</h3>
+            <p class="mb-0 text-white-50">Add a new outlet to start managing orders.</p>
           </div>
         </div>
-        <div class="panel-body">
-          {% if dealer_ok %}
+        <div class="shop-setup-body">
+        {% if dealer_ok %}
             {% if shop_form %}
               <form method="post" action="{% url 'sellers:create_shop' %}">
                 {% csrf_token %}
                 <div class="row g-3">
                   <div class="col-12 col-md-6">
-                    {{ shop_form.name.label_tag }}
+                    <label for="{{ shop_form.name.id_for_label }}"><i class="bi bi-shop me-2"></i>Shop name</label>
                     {{ shop_form.name }}
                     {% if shop_form.name.errors %}<div class="text-danger small">{{ shop_form.name.errors }}</div>{% endif %}
                   </div>
                   <div class="col-12 col-md-6">
-                    {{ shop_form.owner_name.label_tag }}
+                    <label for="{{ shop_form.owner_name.id_for_label }}"><i class="bi bi-person me-2"></i>Owner name</label>
                     {{ shop_form.owner_name }}
                     {% if shop_form.owner_name.errors %}<div class="text-danger small">{{ shop_form.owner_name.errors }}</div>{% endif %}
                   </div>
                   <div class="col-12 col-md-4">
-                    {{ shop_form.phone.label_tag }}
+                    <label for="{{ shop_form.phone.id_for_label }}"><i class="bi bi-telephone me-2"></i>Phone number</label>
                     {{ shop_form.phone }}
                   </div>
                   <div class="col-12 col-md-4">
-                    {{ shop_form.division.label_tag }}
+                    <label for="{{ shop_form.division.id_for_label }}"><i class="bi bi-map me-2"></i>Division</label>
                     {{ shop_form.division }}
                   </div>
                   <div class="col-12 col-md-4">
-                    {{ shop_form.district.label_tag }}
+                    <label for="{{ shop_form.district.id_for_label }}"><i class="bi bi-geo-alt me-2"></i>District</label>
                     {{ shop_form.district }}
                   </div>
                   <div class="col-12">
-                    {{ shop_form.address.label_tag }}
+                    <label for="{{ shop_form.address.id_for_label }}"><i class="bi bi-signpost-2 me-2"></i>Full address</label>
                     {{ shop_form.address }}
                   </div>
                   <div class="col-12 col-md-4">
-                    {{ shop_form.area.label_tag }}
+                    <label for="{{ shop_form.area.id_for_label }}"><i class="bi bi-pin-map me-2"></i>Area</label>
                     {{ shop_form.area }}
                   </div>
                 </div>
                 <div class="mt-3">
-                  <button type="submit" class="btn btn-success rounded-pill px-4">Create Shop</button>
+                  <button type="submit" class="shop-create-btn"><i class="bi bi-plus-circle me-2"></i>Create Shop</button>
                 </div>
               </form>
             {% else %}
@@ -133,7 +134,7 @@
             <h3 class="mb-0">Orders Summary</h3>
           </div>
         </div>
-        <div class="panel-body">
+        <div class="shop-setup-body">
           <div class="row g-3">
             <div class="col-6">
               <div class="metric-card metric-primary">
@@ -225,7 +226,7 @@
                 <tr>
                   <td><a href="{% url 'orders:invoice_detail' order.pk %}">{{ order.order_number }}</a></td>
                   <td><span class="badge text-bg-info">{{ order.status }}</span></td>
-                  <td>৳{{ order.total_amount }}</td>
+                  <td>Ã Â§Â³{{ order.total_amount }}</td>
                   <td>{% if order.dealer %}<a class="text-decoration-none" href="{% url 'dealers:public_profile' order.dealer.id %}">{{ order.dealer.name }}</a>{% else %}&mdash;{% endif %}</td>
                   <td>{{ order.order_date|date:'Y-m-d' }}</td>
                 </tr>
