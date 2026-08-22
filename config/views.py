@@ -96,20 +96,37 @@ def product_detail(request, slug):
 
     package_rows = []
     total_in = total_out = total_pending = total_current = 0
+    dealer = Dealer.objects.filter(user=request.user).first() if request.user.is_authenticated else None
+    if not dealer and request.user.is_authenticated:
+        seller = SalesOfficer.objects.filter(user=request.user).select_related('dealer').first()
+        dealer = seller.dealer if seller else None
     for package in packages:
-        dealer_price = float(package.get_price_for_role('dealer') or 0)
-        seller_price = float(package.get_price_for_role('seller') or 0)
-        profit = seller_price - dealer_price if seller_price > dealer_price else 0
-        margin = (profit / seller_price * 100) if seller_price > 0 else 0
+        # Carton and unit prices are calculated from package and product pricing rules
+        carton_price_dealer = float(package.get_carton_total_for_role('dealer') or 0)
+        carton_price_seller = float(package.get_carton_total_for_role('seller') or 0)
+        unit_price_dealer = float(package.get_unit_price_for_role('dealer') or 0)
+        unit_price_seller = float(package.get_unit_price_for_role('seller') or 0)
+
+        profit = carton_price_seller - carton_price_dealer if carton_price_seller > carton_price_dealer else 0
+        margin = (profit / carton_price_seller * 100) if carton_price_seller > 0 else 0
+
+        if dealer:
+            stock_cartons = StockEntry.objects.filter(dealer=dealer, package=package).aggregate(total=Sum('quantity_cartons'))['total'] or 0
+        else:
+            stock_cartons = int(product.admin_stock_cartons or 0)
+        stock_units = int(stock_cartons * package.bottles_per_carton)
 
         package_rows.append({
             'package': package,
-            'dealer_price': dealer_price,
-            'seller_price': seller_price,
+            'carton_price_dealer': carton_price_dealer,
+            'carton_price_seller': carton_price_seller,
+            'unit_price_dealer': unit_price_dealer,
+            'unit_price_seller': unit_price_seller,
             'profit': profit,
             'margin': margin,
-            'stock': 0,
-            'status': 'In Stock' if (package.bottles_per_carton or 0) > 0 else 'Out of Stock',
+            'stock_cartons': stock_cartons,
+            'stock_units': stock_units,
+            'status': 'In Stock' if stock_cartons > 0 else 'Out of Stock',
         })
 
     context = {

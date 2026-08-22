@@ -59,8 +59,11 @@
               <thead class="table-light">
                 <tr>
                   <th>Package</th>
-                  <th>Dealer Price</th>
-                  <th>Seller Price</th>
+                  <th>Cartons</th>
+                  <th>Units</th>
+                  <th>Bottles / Carton</th>
+                    <th>Carton Price</th>
+                    <th>Individual Price</th>
                   <th>Profit</th>
                   <th>Margin</th>
                 </tr>
@@ -76,15 +79,25 @@
                         </div>
                       {% endif %}
                     </td>
-                    {% if user_role == 'seller' %}
-                      <td class="text-muted">Hidden</td>
-                    {% else %}
-                      <td>৳{{ row.dealer_price|floatformat:2 }}</td>
-                    {% endif %}
+                    <td>{{ row.stock_cartons }} carton(s)</td>
+                    <td>{{ row.stock_units }}</td>
+                    <td>{{ row.package.bottles_per_carton }}</td>
+                    {% comment %} Carton price and individual/unit price per role {% endcomment %}
                     {% if user_role == 'dealer' %}
-                      <td class="text-muted">Hidden</td>
+                      <td>৳{{ row.carton_price_dealer|floatformat:2 }}</td>
+                      <td>৳{{ row.unit_price_dealer|floatformat:2 }}</td>
+                    {% elif user_role == 'seller' %}
+                      <td>৳{{ row.carton_price_seller|floatformat:2 }}</td>
+                      <td>৳{{ row.unit_price_seller|floatformat:2 }}</td>
                     {% else %}
-                      <td>৳{{ row.seller_price|floatformat:2 }}</td>
+                      <td>
+                        D: ৳{{ row.carton_price_dealer|floatformat:2 }}<br>
+                        S: ৳{{ row.carton_price_seller|floatformat:2 }}
+                      </td>
+                      <td>
+                        D: ৳{{ row.unit_price_dealer|floatformat:2 }}<br>
+                        S: ৳{{ row.unit_price_seller|floatformat:2 }}
+                      </td>
                     {% endif %}
                     <td>{% if row.profit %}৳{{ row.profit|floatformat:2 }}{% else %}—{% endif %}</td>
                     <td>{% if row.margin %}{{ row.margin|floatformat:1 }}%{% else %}—{% endif %}</td>

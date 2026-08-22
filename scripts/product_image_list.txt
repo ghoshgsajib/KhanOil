@@ -1,0 +1,15 @@
+BRRI Rice|brri-rice|/media/products/images/RBO-001_al372YN.png|D:\khanOil\media\products\images\RBO-001_al372YN.png|68
+Demo Rice|demo-rice|/media/products/images/P001_ydKzqQ1.png|D:\khanOil\media\products\images\P001_ydKzqQ1.png|68
+Miniket Rice|miniket-rice|/media/products/images/P001_zDBWY45.png|D:\khanOil\media\products\images\P001_zDBWY45.png|68
+Miniket Rice|miniket-rice|/media/products/images/P001_CG0FhWZ.png|D:\khanOil\media\products\images\P001_CG0FhWZ.png|68
+Miniket Rice|miniket-rice|/media/products/images/P001_fXXp8cU.png|D:\khanOil\media\products\images\P001_fXXp8cU.png|68
+Miniket Rice Payment Test|miniket-rice-payment-test|/media/products/images/P001_foQkPb2.png|D:\khanOil\media\products\images\P001_foQkPb2.png|68
+Najirshail Rice|najirshail-rice|/media/products/images/RBO-001_SyOg9JU.png|D:\khanOil\media\products\images\RBO-001_SyOg9JU.png|68
+Masur Dal|masur-dal|/media/products/images/BLD-001_yIefhov.png|D:\khanOil\media\products\images\BLD-001_yIefhov.png|68
+Mung Dal|mung-dal|/media/products/images/BLD-001_YbUqWhM.png|D:\khanOil\media\products\images\BLD-001_YbUqWhM.png|68
+Krishi_OIL|krishi_oil|/media/products/images/krisi_OIL_2KG_Q2UFp7E.jpeg|D:\khanOil\media\products\images\krisi_OIL_2KG_Q2UFp7E.jpeg|275209
+Krishi_Oil|krishi_oil|/media/products/images/krishi_OIL_rSpVl3I.jpeg|D:\khanOil\media\products\images\krishi_OIL_rSpVl3I.jpeg|444349
+Mustard Oil|mustard-oil|/media/products/images/MST-001_mEFSgvz.png|D:\khanOil\media\products\images\MST-001_mEFSgvz.png|68
+Soybean Oil|soybean-oil|/media/products/images/SOY-001_jKCqLsp.png|D:\khanOil\media\products\images\SOY-001_jKCqLsp.png|68
+Black Pepper|black-pepper|/media/products/images/PLM-001_L3FxRys.png|D:\khanOil\media\products\images\PLM-001_L3FxRys.png|68
+Cinnamon|cinnamon|/media/products/images/PLM-001_u12Xy4m.png|D:\khanOil\media\products\images\PLM-001_u12Xy4m.png|68

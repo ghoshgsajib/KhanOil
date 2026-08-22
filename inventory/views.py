@@ -9,8 +9,11 @@ from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse, HttpResponse
 from django.template.loader import render_to_string
 from django.db.models import Q, Sum
+from django.conf import settings
 from decimal import Decimal
 import json
+import os
+from urllib.parse import urlparse
 
 try:
     from xhtml2pdf import pisa
@@ -281,7 +284,14 @@ def invoice_pdf(request, invoice_id):
     html = render_to_string('inventory/invoice_print.html', context, request=request)
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="invoice_{invoice.invoice_number}.pdf"'
-    pisa_status = pisa.CreatePDF(html, dest=response)
+
+    def link_callback(uri, rel):
+        path = urlparse(uri).path
+        if path.startswith(settings.MEDIA_URL):
+            return os.path.join(settings.MEDIA_ROOT, path[len(settings.MEDIA_URL):].lstrip('/'))
+        return uri
+
+    pisa_status = pisa.CreatePDF(html, dest=response, link_callback=link_callback)
     if pisa_status.err:
         return HttpResponse('Error generating PDF', status=500)
     return response
